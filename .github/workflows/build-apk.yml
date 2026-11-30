@@ -14,6 +14,18 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - name: Criar configuração de sincronização (senha vem dos Secrets)
+        env:
+          SYNC_PASSWORD: ${{ secrets.SYNC_PASSWORD }}
+        run: |
+          cat > www/sync-config.js <<EOF
+          window.SYNC_CONFIG = {
+            url: 'https://ajevvehpbgrplhwfkavl.supabase.co',
+            key: 'sb_publishable_zwIghRFaiOkTPbC96jqvYQ_7xzK9EaG',
+            email: 'admin@admin.com',
+            password: '${SYNC_PASSWORD}'
+          };
+          EOF
       - run: npm install
       - run: npx cap sync android
       - run: chmod +x android/gradlew

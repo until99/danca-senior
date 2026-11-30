@@ -70,8 +70,9 @@
   .bottom .actions .btn { max-width:420px; flex:1; }
 
   /* aviso de resposta */
-  .toast { position:fixed; left:50%; bottom:calc(120px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:40; display:none; align-items:center; gap:14px; background:var(--txt); color:var(--on-primary); border-radius:var(--r-md); padding:14px 20px; font-size:1.1rem; font-weight:700; max-width:calc(100% - 40px); box-shadow:0 6px 20px rgba(0,0,0,.35); }
-  .toast.on { display:flex; animation:fadeUp .25s ease both; }
+  .toast { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); width:max-content; z-index:40; display:none; align-items:center; gap:14px; background:var(--txt); color:var(--on-primary); border-radius:var(--r-md); padding:14px 20px; font-size:1.1rem; font-weight:700; max-width:calc(100% - 40px); box-shadow:0 6px 20px rgba(0,0,0,.35); }
+  @keyframes toastIn { from { opacity:0; transform:translate(-50%,-46%); } to { opacity:1; transform:translate(-50%,-50%); } }
+  .toast.on { display:flex; animation:toastIn .25s ease both; }
   .toast .ic { width:1.5em; height:1.5em; }
   .toast .btn { min-height:52px; background:var(--bg); color:var(--txt); border-color:var(--bg); padding:8px 18px; }
 
@@ -149,8 +150,52 @@
   .step[data-step="2"] label:nth-of-type(2) { order:-1; }
   .step[data-step="2"] label:nth-of-type(2) .pk-btn { background:var(--primary); color:#fff; }
   
-  #albumGrid { grid-template-columns:1fr; }
-  @media (min-width:700px) { #albumGrid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+  #albumGrid, #danceGrid { grid-template-columns:1fr; }
+  @media (min-width:700px) { #albumGrid, #danceGrid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+
+  /* ===== visual: fundo suave, cartões brancos, nome sempre abaixo da foto (mais legível) ===== */
+  :root { --page:#F2F5F9; --card:#FFFFFF; --shadow:0 2px 6px rgba(16,42,67,.08), 0 8px 24px rgba(16,42,67,.10); }
+  body { background:var(--page); }
+  .appbar { background:var(--card); border-bottom:none; box-shadow:0 2px 10px rgba(16,42,67,.08); padding-bottom:14px; }
+  .appbar h1 { letter-spacing:-.01em; }
+  /* celular: botões do topo em grade de 2 colunas, todos do mesmo tamanho */
+  .appbar-end { flex:1 1 100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .appbar-end .hbtn { width:100%; min-height:56px; padding:8px 10px; gap:8px; text-align:center; line-height:1.15; }
+  @media (max-width:479px) { #btnEditAlbum .ic, #btnEditMode .ic { display:none; } }
+  /* álbum sem danças: 3 botões; o último ocupa a linha inteira */
+  @media (max-width:699px) { #btnEditAlbum:not(.hidden) ~ #btnEditMode.hidden ~ #btnSettings { grid-column:1 / -1; } }
+  .lbl { flex-wrap:wrap; }
+  .lbl .file-hint { flex-basis:100%; }
+  @media (min-width:700px) {
+    .appbar-end { flex:0 1 auto; display:flex; }
+    .appbar-end .hbtn { width:auto; }
+  }
+  #btnBack { min-width:64px; min-height:56px; }
+
+  .search { background:var(--card); border-color:#5B6B7C; }
+  .grid { gap:20px; }
+
+  .card { background:var(--card); border:none; box-shadow:var(--shadow); border-radius:22px; display:flex; flex-direction:column; }
+  .card .img { aspect-ratio:16/10; width:100%; background:hsl(var(--hue,210) 60% 92%); }
+  .card .img > .ic { width:4rem; height:4rem; color:hsl(var(--hue,210) 55% 30%); stroke-width:1.8; }
+  .tag { position:static; background:none; color:var(--txt); padding:14px 18px 16px; display:flex; flex-direction:column; align-items:flex-start; gap:8px; }
+  .tag .name { font-size:1.25rem; line-height:1.25; overflow-wrap:anywhere; }
+  .tag .count { opacity:1; display:inline-flex; align-items:center; gap:6px; background:var(--surface); color:var(--primary); font-weight:700; border-radius:999px; padding:4px 14px; font-size:.95rem; }
+  .tag .count .ic { width:1.1em; height:1.1em; }
+  .cardwrap .actions .btn { min-height:56px; }
+
+  .empty { background:var(--card); border-radius:22px; box-shadow:var(--shadow); padding:36px 24px; margin-top:8px; color:var(--txt); display:flex; flex-direction:column; align-items:center; gap:16px; }
+  .empty::before { content:''; width:88px; height:88px; border-radius:50%; background:var(--surface) center/48px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B4F8A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l12-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='18' cy='16' r='3'/%3E%3C/svg%3E"); }
+  .trash-list .empty { box-shadow:none; background:var(--page); }
+
+  .bottom { background:var(--card); border-top:none; box-shadow:0 -2px 12px rgba(16,42,67,.10); }
+  .btn:not(.secondary):not(.danger) { box-shadow:0 3px 10px rgba(11,79,138,.28); }
+  .btn.secondary { background:var(--card); }
+
+  .overlay { background:rgba(10,25,41,.6); }
+  .modal { border-radius:24px; box-shadow:0 20px 50px rgba(0,0,0,.3); padding:28px 24px; }
+  .modal h2 { font-size:1.45rem; }
+  .toast { border-radius:18px; padding:16px 24px; }
 </style>
 </head>
 <body>
@@ -196,7 +241,7 @@
     <div class="topbar">
       <div class="searchbox">
         <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
-        <input type="search" class="search" id="search" placeholder="Pesquisar dança ou álbum" aria-label="Pesquisar">
+        <input type="search" class="search" id="search" placeholder="Buscar dança ou álbum" aria-label="Pesquisar">
       </div>
     </div>
 
@@ -420,6 +465,8 @@
   </div>
 </div>
 
+<script src="supabase.js"></script>
+<script src="sync-config.js"></script>
 <script>
 (function () {
   const $ = (s) => document.querySelector(s);
@@ -471,9 +518,15 @@
     delete urls[name];
     try { await P.Filesystem.deleteFile({ path: 'dancas/' + name, directory: DIR }); } catch (e) {}
   }
+  let rev = 0;                        // versão dos dados (para a sincronização)
+  async function saveLocal() {
+    await P.Preferences.set({ key: 'db', value: JSON.stringify({ albums: db.albums, dances: db.dances, trash: trash, rev: rev }) });
+  }
   async function persist() {
     if (!native) return;
-    await P.Preferences.set({ key: 'db', value: JSON.stringify({ albums: db.albums, dances: db.dances, trash: trash }) });
+    rev = Date.now();
+    await saveLocal();
+    syncSoon();
   }
   async function loadSaved() {
     if (!native) return;
@@ -483,15 +536,117 @@
     db.albums = saved.albums || [];
     db.dances = saved.dances || [];
     trash.push(...(saved.trash || []));
+    rev = saved.rev || 0;
     const names = [];
     allAlbums().forEach(a => names.push(a.cover));
     allDances().forEach(d => names.push(d.photo, d.audio));
     await Promise.all(names.filter(Boolean).map(async n => { try { urls[n] = await resolveUrl(n); } catch (e) {} }));
   }
 
+  // ---------- sincronização com o Supabase (2 aparelhos, vale a última alteração) ----------
+  const SC = window.SYNC_CONFIG;
+  const BUCKET = 'dancas';
+  let sb = null, syncing = false, syncAgain = false, syncTimer = null, retryTimer = null, dirty = false;
+  const syncOn = () => native && !!(window.supabase && SC && SC.password);
+  const fileNames = () => {
+    const n = [];
+    allAlbums().forEach(a => n.push(a.cover));
+    allDances().forEach(d => n.push(d.photo, d.audio));
+    return [...new Set(n.filter(Boolean))];
+  };
+  const mimeOf = (n) => {
+    const e = (n.split('.').pop() || '').toLowerCase();
+    return ({ jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', gif:'image/gif', webp:'image/webp', mp3:'audio/mpeg', m4a:'audio/mp4', aac:'audio/aac', wav:'audio/wav', ogg:'audio/ogg', oga:'audio/ogg', opus:'audio/ogg', flac:'audio/flac' })[e] || 'application/octet-stream';
+  };
+  const b64ToBlob = (b64, type) => {
+    const bin = atob(b64), arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type });
+  };
+  async function syncClient() {
+    if (sb) return sb;
+    sb = window.supabase.createClient(SC.url, SC.key, { auth: { persistSession: true, autoRefreshToken: true } });
+    const { data } = await sb.auth.getSession();
+    if (!data.session) {
+      const r = await sb.auth.signInWithPassword({ email: SC.email, password: SC.password });
+      if (r.error) { sb = null; r.error.isAuth = r.error.status >= 400 && r.error.status < 500; throw r.error; }  // 4xx = conta recusada; sem status = sem internet
+    }
+    return sb;
+  }
+  async function remoteNames(c) {
+    const have = new Set();
+    for (let off = 0; ; off += 1000) {
+      const { data, error } = await c.storage.from(BUCKET).list('', { limit: 1000, offset: off });
+      if (error) throw error;
+      data.forEach(f => have.add(f.name));
+      if (data.length < 1000) break;
+    }
+    return have;
+  }
+  async function pushAll(c) {
+    const have = await remoteNames(c);
+    for (const n of fileNames()) {
+      if (have.has(n)) continue;
+      let r;
+      try { r = await P.Filesystem.readFile({ path: 'dancas/' + n, directory: DIR }); } catch (e) { continue; } // sem o arquivo aqui
+      const up = await c.storage.from(BUCKET).upload(n, b64ToBlob(r.data, mimeOf(n)), { contentType: mimeOf(n), upsert: true });
+      if (up.error) throw up.error;
+    }
+    const { error } = await c.from('app_state').upsert({ id: 'main', data: { albums: db.albums, dances: db.dances, trash: trash, rev: rev }, updated_at: new Date().toISOString() });
+    if (error) throw error;
+  }
+  async function pullAll(c, remote) {
+    const startRev = rev;
+    const names = [];
+    (remote.albums || []).forEach(a => names.push(a.cover));
+    (remote.dances || []).forEach(d => names.push(d.photo, d.audio));
+    (remote.trash || []).forEach(en => {
+      if (en.type === 'album') { names.push(en.album.cover); (en.dances || []).forEach(d => names.push(d.photo, d.audio)); }
+      else if (en.dance) names.push(en.dance.photo, en.dance.audio);
+    });
+    for (const n of [...new Set(names.filter(Boolean))]) {
+      if (urls[n]) continue;
+      const { data, error } = await c.storage.from(BUCKET).download(n);
+      if (error) continue;
+      await P.Filesystem.writeFile({ path: 'dancas/' + n, data: await toBase64(data), directory: DIR, recursive: true });
+      urls[n] = await resolveUrl(n);
+    }
+    // alterado aqui durante o download: a alteração local é mais nova e não pode ser perdida
+    if (rev !== startRev) { syncAgain = true; return; }
+    db.albums = remote.albums || [];
+    db.dances = remote.dances || [];
+    trash.length = 0; trash.push(...(remote.trash || []));
+    rev = remote.rev || 0;
+    await saveLocal();
+    updateTrashCount();
+    refresh();
+  }
+  async function syncNow() {
+    if (!syncOn()) return;
+    if (syncing) { syncAgain = true; return; }
+    syncing = true;
+    try {
+      const c = await syncClient();
+      const { data, error } = await c.from('app_state').select('data').eq('id', 'main').maybeSingle();
+      if (error) throw error;
+      const remote = data && data.data;
+      if (remote && (remote.rev || 0) > rev) await pullAll(c, remote);
+      else if (!remote || rev > (remote.rev || 0) || dirty) await pushAll(c);
+      dirty = false;
+    } catch (e) {
+      dirty = true;   // sem internet ou erro: tenta de novo depois
+      console.warn('[sincronização]', e && (e.message || e));
+      if (!(e && e.isAuth)) { clearTimeout(retryTimer); retryTimer = setTimeout(syncNow, 60000); }  // sem internet: tenta de novo em 1 min
+    }
+    syncing = false;
+    if (syncAgain) { syncAgain = false; syncSoon(); }
+  }
+  function syncSoon() { clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 1500); }
+  window.addEventListener('online', () => syncNow());   // a internet voltou
+
   // ---------- dados ----------
   const db = {
-    albums: [{ id: 'a1', name: 'Forró de Salão', cover: '' }, { id: 'a2', name: 'Quadrilha', cover: '' }],
+    albums: [],   // começa sem álbuns
     dances: []   // {id, name, album, photo, audio} — photo/audio são nomes de arquivo
   };
   const trash = []; // {type:'dance', dance} ou {type:'album', album, dances}
@@ -573,20 +728,35 @@
     $('#btnSmaller').disabled = sizeIdx === 0;
     $('#btnBigger').disabled = sizeIdx === SIZES.length - 1;
   }
-  $('#btnBigger').onclick = () => { sizeIdx = Math.min(SIZES.length - 1, sizeIdx + 1); applySize(); };
-  $('#btnSmaller').onclick = () => { sizeIdx = Math.max(0, sizeIdx - 1); applySize(); };
+  $('#btnBigger').onclick = () => { sizeIdx = Math.min(SIZES.length - 1, sizeIdx + 1); applySize(); saveSettings(); };
+  $('#btnSmaller').onclick = () => { sizeIdx = Math.max(0, sizeIdx - 1); applySize(); saveSettings(); };
   $('#btnSettings').onclick = () => open('#ovSettings');
+
+  // ajustes ficam guardados neste aparelho (não vão para o outro)
+  function saveSettings() {
+    try { localStorage.setItem('settings', JSON.stringify({ size: sizeIdx, endMode: endMode, vol: vol })); } catch (e) {}
+  }
+  function loadSettings() {
+    let s = {};
+    try { s = JSON.parse(localStorage.getItem('settings') || '{}') || {}; } catch (e) {}
+    if (Number.isInteger(s.size) && s.size >= 0 && s.size < SIZES.length) sizeIdx = s.size;
+    if (['repeat', 'next', 'stop'].includes(s.endMode)) setEndMode(s.endMode);
+    if (Number.isInteger(s.vol) && s.vol >= 0 && s.vol <= 10) { vol = s.vol; applyVol(); }
+  }
   $('#btnHelp').onclick = () => open('#ovHelp');
   $('#btnTrash').onclick = () => { closeAll(); renderTrash(); open('#ovTrash'); };
-  $('#btnEmpty').onclick = () => askConfirm('Esvaziar a lixeira? Os itens serão apagados de vez.', () => { [...trash].forEach(purge); renderTrash(); });
+  $('#btnEmpty').onclick = () => askConfirm('Esvaziar a lixeira? Os itens serão apagados de vez.', () => {
+    [...trash].forEach(purge); renderTrash(); toast('Lixeira esvaziada', { icon: 'trash' });
+  });
 
   // ---------- fim da música e tela sempre acesa ----------
   let endMode = 'repeat';
-  $$('#endMode .btn').forEach(b => b.onclick = () => {
-    endMode = b.dataset.mode;
-    $$('#endMode .btn').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+  function setEndMode(m) {
+    endMode = m;
+    $$('#endMode .btn').forEach(x => x.setAttribute('aria-pressed', x.dataset.mode === m ? 'true' : 'false'));
     $('#imAudio').loop = endMode === 'repeat';
-  });
+  }
+  $$('#endMode .btn').forEach(b => b.onclick = () => { setEndMode(b.dataset.mode); saveSettings(); });
   let wake = null;
   async function keepAwake(on) {
     try {
@@ -660,9 +830,12 @@
   $('#search').addEventListener('input', refresh);
 
   // ---------- cards ----------
-  function makeCard(src, name, count, fallbackIcon, onClick) {
+  // cor de fundo fixa para cada nome (cartões sem foto ficam coloridos e fáceis de diferenciar)
+  const hueOf = (s) => { let h = 0; for (const ch of norm(s)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
+  function makeCard(src, name, count, fallbackIcon, onClick, countIcon) {
     const b = document.createElement('button');
     b.className = 'card';
+    b.style.setProperty('--hue', hueOf(name));
     const img = document.createElement('div');
     img.className = 'img';
     if (src) {
@@ -672,8 +845,10 @@
     }
     const tag = document.createElement('div'); tag.className = 'tag';
     const n = document.createElement('div'); n.className = 'name'; n.textContent = name;
-    const c = document.createElement('div'); c.className = 'count'; c.textContent = count;
-    tag.append(n, c); img.appendChild(tag); b.appendChild(img);
+    const c = document.createElement('div'); c.className = 'count';
+    if (countIcon) c.insertAdjacentHTML('beforeend', ic(countIcon));
+    c.append(count);
+    tag.append(n, c); b.append(img, tag);
     b.onclick = onClick;
     return b;
   }
@@ -681,7 +856,7 @@
   function albumCard(a) {
     const list = dancesOf(a.id);
     const cover = urlOf(a.cover) || list.map(photoOf).find(Boolean) || '';
-    return makeCard(cover, a.name, list.length + (list.length === 1 ? ' dança' : ' danças'), 'folder', () => openAlbum(a.id));
+    return makeCard(cover, a.name, list.length + (list.length === 1 ? ' dança' : ' danças'), 'folder', () => openAlbum(a.id), 'music');
   }
 
   function danceCard(d, withActions) {
@@ -689,7 +864,7 @@
     wrap.className = 'cardwrap';
     const editing = withActions && editMode;
     const card = makeCard(photoOf(d), d.name, editing ? 'Toque para editar' : 'Toque para dançar', 'music',
-      () => editing ? openEditDance(d.id) : openDance(d.id));
+      () => editing ? openEditDance(d.id) : openDance(d.id), editing ? 'edit' : 'play');
     wrap.appendChild(card);
     if (editing) {
       const row = document.createElement('div');
@@ -714,7 +889,9 @@
       toast('Restaure o álbum primeiro', { icon: 'trash' });
       return;
     }
-    trash.splice(trash.indexOf(entry), 1);
+    const idx = trash.indexOf(entry);
+    if (idx < 0) return;   // já saiu da lixeira (ex.: o outro aparelho mudou os dados)
+    trash.splice(idx, 1);
     if (entry.type === 'album') { db.albums.push(entry.album); db.dances.push(...entry.dances); }
     else db.dances.push(entry.dance);
     updateTrashCount();
@@ -722,7 +899,9 @@
     refresh();
   }
   function purge(entry) {
-    trash.splice(trash.indexOf(entry), 1);
+    const idx = trash.indexOf(entry);
+    if (idx < 0) return;
+    trash.splice(idx, 1);
     if (entry.type === 'album') { removeFile(entry.album.cover); entry.dances.forEach(forgetDance); }
     else forgetDance(entry.dance);
     updateTrashCount();
@@ -773,9 +952,28 @@
     if (cb) cb();
   };
 
+  // ---------- evita salvar duas vezes com toque duplo ----------
+  function once(fn) {
+    return async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      if (f.dataset.busy) return;
+      f.dataset.busy = '1';
+      f.setAttribute('aria-busy', 'true');
+      const btns = [...f.querySelectorAll('button')];
+      btns.forEach(b => { b.dataset.was = b.disabled ? '1' : ''; b.disabled = true; });
+      try { await fn(e); }
+      finally {
+        delete f.dataset.busy;
+        f.removeAttribute('aria-busy');
+        btns.forEach(b => { b.disabled = !!b.dataset.was; delete b.dataset.was; });
+      }
+    };
+  }
+
   // ---------- álbuns ----------
   $('#btnNewAlbum').onclick = () => { $('#formAlbum').reset(); paintAllPickers($('#formAlbum')); $('#aErr').textContent = ''; open('#ovAlbum'); };
-  $('#formAlbum').onsubmit = async (e) => {
+  $('#formAlbum').onsubmit = once(async (e) => {
     e.preventDefault();
     const f = e.target, field = f.querySelector('[name=name]');
     const name = field.value.trim();
@@ -790,7 +988,7 @@
     closeAll();
     openAlbum(a.id);
     toast('Álbum criado');
-  };
+  });
 
   $('#btnEditAlbum').onclick = () => {
     const a = db.albums.find(x => x.id === current);
@@ -802,7 +1000,7 @@
     $('#eaErr').textContent = '';
     open('#ovEditAlbum');
   };
-  $('#formEditAlbum').onsubmit = async (e) => {
+  $('#formEditAlbum').onsubmit = once(async (e) => {
     e.preventDefault();
     const f = e.target, field = f.querySelector('[name=name]');
     const name = field.value.trim();
@@ -820,7 +1018,7 @@
     closeAll();
     showAlbum(a.id);
     toast('Álbum salvo');
-  };
+  });
   $('#btnDelAlbum').onclick = () => {
     const a = db.albums.find(x => x.id === current);
     if (!a) return;
@@ -843,6 +1041,8 @@
     const btn = pk.querySelector('.pk-btn');
     const isImg = input.accept.startsWith('image');
     const f = input.files[0];
+    const prev = out.querySelector('img');
+    if (prev) URL.revokeObjectURL(prev.src);   // libera a prévia anterior
     out.innerHTML = '';
     out.classList.remove('bad');
     btn.classList.remove('bad');
@@ -892,7 +1092,7 @@
     open('#ovDance');
     setTimeout(() => { const i = f.querySelector('[name=name]'); if (i) i.focus(); }, 50);
   };
-  $('#formDance').onsubmit = async (e) => {
+  $('#formDance').onsubmit = once(async (e) => {
     e.preventDefault();
     const f = e.target;
     const nameField = f.querySelector('[name=name]');
@@ -923,7 +1123,7 @@
     } catch (err) {
       fail('#dErr', 'Não consegui salvar. Verifique o espaço do aparelho e tente de novo.');
     }
-  };
+  });
 
   function openEditDance(id) {
     const d = db.dances.find(x => x.id === id);
@@ -936,7 +1136,7 @@
     $('#edErr').textContent = '';
     open('#ovEditDance');
   }
-  $('#formEditDance').onsubmit = async (e) => {
+  $('#formEditDance').onsubmit = once(async (e) => {
     e.preventDefault();
     const f = e.target;
     const d = db.dances.find(x => x.id === editingDance);
@@ -959,7 +1159,7 @@
     closeAll();
     showAlbum(d.album);
     toast('Dança salva');
-  };
+  });
 
   // ---------- modo imersivo ----------
   function openDance(id) {
@@ -988,7 +1188,7 @@
   }
 
   $('#btnPrev').innerHTML = ic('prev') + ' Anterior';
-  $('#btnNext').innerHTML = 'Próxima ' + ic('next');
+  $('#btnNext').innerHTML = ic('next') + ' Próxima';
   function updatePlay() {
     $('#btnPlay').innerHTML = $('#imAudio').paused ? ic('play') + ' Tocar' : ic('pause') + ' Pausar';
   }
@@ -1026,8 +1226,8 @@
     $('#volUp').disabled = vol === 10;
     meter.setAttribute('aria-label', 'Volume ' + (vol * 10) + '%');
   }
-  $('#volDown').onclick = () => { vol = Math.max(0, vol - 1); applyVol(); };
-  $('#volUp').onclick = () => { vol = Math.min(10, vol + 1); applyVol(); };
+  $('#volDown').onclick = () => { vol = Math.max(0, vol - 1); applyVol(); saveSettings(); };
+  $('#volUp').onclick = () => { vol = Math.min(10, vol + 1); applyVol(); saveSettings(); };
   applyVol();
   au.addEventListener('ended', () => {
     updatePlay();
@@ -1065,6 +1265,9 @@
     if ($('#immersive').classList.contains('on')) closeDance(); else closeAll();
   });
 
+  // volta ao app: busca o que o outro aparelho alterou
+  if (native && P.App) P.App.addListener('appStateChange', st => { if (st.isActive) syncNow(); });
+
   // botão Voltar do Android: fecha o que estiver aberto antes de sair do app
   if (native && P.App) {
     P.App.addListener('backButton', () => {
@@ -1078,10 +1281,12 @@
   // ---------- início ----------
   (async () => {
     try { await loadSaved(); } catch (e) { /* sem dados salvos ou erro de leitura: começa vazio */ }
+    loadSettings();
     applySize();
     syncEditBtn();
     updateTrashCount();
     showAlbums();
+    syncNow();
   })();
 })();
 </script>
