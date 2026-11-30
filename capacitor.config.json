@@ -1,0 +1,8 @@
+{
+  "appId": "br.dancasenior.app",
+  "appName": "Dança Sênior",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}
