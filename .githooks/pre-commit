@@ -1,0 +1,25 @@
+#!/bin/sh
+# Bloqueia commits com senhas, chaves e arquivos de credenciais.
+fail=0
+
+# 1) arquivos que nunca devem ser versionados
+blocked=$(git diff --cached --name-only --diff-filter=ACM | grep -E '(^|/)(sync-config\.js|\.env(\..*)?|.*\.(jks|keystore|pem|p12|pfx)|google-services\.json|local\.properties|keystore\.properties|.*service[_-]?account.*\.json)$' | grep -v -E '\.example(\.|$)')
+if [ -n "$blocked" ]; then
+  echo "ERRO: arquivos de credenciais no commit:"; echo "$blocked" | sed 's/^/  - /'
+  fail=1
+fi
+
+# 2) padrões de segredo no conteúdo adicionado
+added=$(git diff --cached -U0 --diff-filter=ACM -- . ':!package-lock.json' ':!www/supabase.js' ':!.githooks' | grep -E '^\+[^+]')
+hits=$(echo "$added" | grep -n -i -E "(password|senha|passwd|secret|api[_-]?key|token)['\"]?[[:space:]]*[:=][[:space:]]*['\"][^'\"\$\{][^'\"]{3,}['\"]|sb_secret_[A-Za-z0-9_-]+|service_role|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----")
+if [ -n "$hits" ]; then
+  echo "ERRO: possível senha/credencial no conteúdo do commit:"; echo "$hits" | sed 's/^/  /' | cut -c1-160
+  fail=1
+fi
+
+if [ $fail -ne 0 ]; then
+  echo ""
+  echo "Commit bloqueado. Remova o segredo (use Secrets do GitHub / arquivos no .gitignore)."
+  echo "Se for falso alarme, revise e use: git commit --no-verify"
+  exit 1
+fi
