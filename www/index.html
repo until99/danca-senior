@@ -148,6 +148,9 @@
   .vol-meter i.on { background:var(--primary); }
   .step[data-step="2"] label:nth-of-type(2) { order:-1; }
   .step[data-step="2"] label:nth-of-type(2) .pk-btn { background:var(--primary); color:#fff; }
+  
+  #albumGrid { grid-template-columns:1fr; }
+  @media (min-width:700px) { #albumGrid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 </style>
 </head>
 <body>
