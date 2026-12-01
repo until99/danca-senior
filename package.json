@@ -4,7 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "playwright test"
+    "test": "playwright test",
+    "admin": "node admin/serve.js",
+    "update:supabase": "node -e \"require('fs').copyFileSync('node_modules/@supabase/supabase-js/dist/umd/supabase.js','www/supabase.js')\""
   },
   "keywords": [],
   "author": "",
@@ -12,14 +14,14 @@
   "dependencies": {
     "@capacitor/android": "^8.6.3",
     "@capacitor/app": "^8.1.2",
+    "@capacitor/cli": "^8.6.3",
     "@capacitor/core": "^8.6.3",
     "@capacitor/filesystem": "^8.1.6",
-    "@capacitor/preferences": "^8.0.1",
-    "@supabase/supabase-js": "^2.119.2"
+    "@capacitor/preferences": "^8.0.1"
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",
-    "@capacitor/cli": "^8.6.3",
-    "@playwright/test": "^1.65.1"
+    "@playwright/test": "^1.65.1",
+    "@supabase/supabase-js": "^2.119.2"
   }
 }

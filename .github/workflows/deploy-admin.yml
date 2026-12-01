@@ -1,0 +1,97 @@
+# Publica o site de gerenciamento (admin/) no GitHub Pages.
+# Endereço: https://<usuário>.github.io/<repositório>/admin/
+# Antes da primeira vez: Settings → Pages → Source: "GitHub Actions".
+name: Deploy do site no GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'admin/**'
+      - 'www/index.html'        # o site usa o visual do app na prévia
+      - 'www/supabase.js'
+      - 'tests/admin.spec.js'
+      - 'tests/helpers.js'
+      - 'tests/mocks/**'
+      - 'tests/serve.js'
+      - '.github/workflows/deploy-admin.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# um deploy por vez; um novo push cancela o que ainda está esperando
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Testes do site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Navegador dos testes
+        run: npx playwright install --with-deps chromium
+      - name: Testes (projeto "site")
+        run: npx playwright test --project=site
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: relatorio-testes-site
+          path: test-results/
+          retention-days: 7
+
+  build:
+    name: Montar o site
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # só o que o site precisa; o app inteiro e as credenciais ficam de fora
+      - name: Montar a pasta publicada
+        run: |
+          mkdir -p _site/admin _site/www
+          cp admin/index.html admin/config.js _site/admin/
+          cp www/index.html www/supabase.js _site/www/
+          # raiz do endereço leva direto ao gerenciador
+          cat > _site/index.html <<'HTML'
+          <!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="robots" content="noindex">
+          <meta http-equiv="refresh" content="0; url=admin/"><title>Dança Sênior</title></head>
+          <body><a href="admin/">Abrir o gerenciador</a></body></html>
+          HTML
+          printf 'User-agent: *\nDisallow: /\n' > _site/robots.txt
+          touch _site/.nojekyll
+      - name: Conferir que nenhuma credencial vai junto
+        run: |
+          if find _site -name 'sync-config.js' -o -name '.env*' -o -name '*.jks' -o -name '*.keystore' | grep -q .; then
+            echo "::error::arquivo de credencial dentro do site"; exit 1
+          fi
+          if grep -rIlE "sb_secret_|service[_]role|-----BEGIN [A-Z ]*PRIVATE KEY-----|(password|senha)['\"]?[[:space:]]*:[[:space:]]*['\"][^'\"]{4,}['\"]" _site --exclude=supabase.js; then
+            echo "::error::possível senha ou chave secreta dentro do site"; exit 1
+          fi
+          find _site -type f | sort
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    name: Publicar
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}admin/
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

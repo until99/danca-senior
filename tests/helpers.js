@@ -13,6 +13,17 @@ const MP3 = Buffer.from('SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAA
 const photo = (name = 'foto.png') => ({ name, mimeType: 'image/png', buffer: PNG });
 const song = (name = 'musica.mp3') => ({ name, mimeType: 'audio/mpeg', buffer: MP3 });
 
+// WAV válido (silêncio) com a duração pedida, para o navegador conseguir ler o tempo da música
+function wav(seconds, name = 'musica-' + seconds + 's.wav') {
+  const rate = 8000, samples = Math.round(rate * seconds), data = samples; // 8 bits, mono
+  const b = Buffer.alloc(44 + data);
+  b.write('RIFF', 0); b.writeUInt32LE(36 + data, 4); b.write('WAVE', 8);
+  b.write('fmt ', 12); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
+  b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate, 28); b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34);
+  b.write('data', 36); b.writeUInt32LE(data, 40); b.fill(128, 44);
+  return { name, mimeType: 'audio/wav', buffer: b };
+}
+
 // Servidor Supabase falso, guardado no processo do teste e compartilhado entre aparelhos.
 class FakeSupabase {
   constructor() {
@@ -42,6 +53,13 @@ class FakeSupabase {
       case 'upload':
         this.files[a.name] = { data: a.data, type: a.type };
         return { data: { path: a.name }, error: null };
+      case 'signedUrls':   // no Supabase de verdade é um link temporário; aqui, o próprio arquivo
+        return {
+          data: a.paths.map(p => this.files[p]
+            ? { path: p, signedUrl: 'data:' + this.files[p].type + ';base64,' + this.files[p].data, error: null }
+            : { path: p, signedUrl: null, error: 'Object not found' }),
+          error: null,
+        };
       case 'download':
         if (this.downloadDelay) await new Promise(r => setTimeout(r, this.downloadDelay));
         if (!this.files[a.name]) return { data: null, error: { message: 'Object not found' } };
@@ -80,17 +98,17 @@ async function openAlbum(page, name) {
 }
 
 // cria uma dança no álbum aberto, seguindo os 3 passos
-async function createDance(page, name) {
+async function createDance(page, name, audio = song()) {
   await page.click('#btnNewDance');
   await page.fill('#formDance [name=name]', name);
   await page.click('#dNext');
   await page.setInputFiles('#formDance [name=photo]', photo());
   await page.click('#dNext');
-  await page.setInputFiles('#formDance [name=audio]', song());
+  await page.setInputFiles('#formDance [name=audio]', audio);
   await page.click('#dNext');
   await expect(page.locator('#ovDance')).not.toHaveClass(/\bon\b/);
 }
 
 const columns = (page, sel) => page.$eval(sel, el => getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length);
 
-module.exports = { FakeSupabase, openApp, createAlbum, openAlbum, createDance, columns, photo, song };
+module.exports = { FakeSupabase, openApp, createAlbum, openAlbum, createDance, columns, photo, song, wav };
