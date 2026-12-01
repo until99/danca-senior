@@ -153,6 +153,25 @@
   #albumGrid, #danceGrid { grid-template-columns:1fr; }
   @media (min-width:700px) { #albumGrid, #danceGrid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 
+  /* ===== índice do álbum (botão de 3 pontinhos no cartão) ===== */
+  .albumwrap { position:relative; display:flex; }
+  .albumwrap > .card { flex:1; }
+  .more-btn { position:absolute; top:10px; right:10px; width:60px; height:60px; border-radius:50%; border:3px solid var(--primary); background:#fff; color:var(--primary); display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.25); padding:0; }
+  .more-btn .ic { width:30px; height:30px; }
+  .more-btn:active { transform:scale(.94); filter:brightness(.9); }
+  .more-btn:focus-visible { outline:4px solid var(--txt); outline-offset:3px; }
+  .ix-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; max-height:55vh; overflow:auto; }
+  .ix-row { width:100%; min-height:64px; display:flex; align-items:center; gap:14px; padding:10px 14px; border:2px solid var(--line); border-radius:var(--r-md); background:var(--card); color:var(--txt); font-size:1.1rem; text-align:left; cursor:pointer; }
+  .ix-row:active { transform:scale(.98); background:var(--surface); }
+  .ix-row:focus-visible { outline:4px solid var(--txt); outline-offset:2px; }
+  .ix-row .n { flex:none; width:2.2rem; height:2.2rem; border-radius:50%; background:var(--surface); color:var(--primary); display:flex; align-items:center; justify-content:center; font-weight:700; }
+  .ix-row .ix-main { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .ix-row .ix-name { font-weight:700; overflow-wrap:break-word; line-height:1.25; }
+  .ix-row .ix-time { font-variant-numeric:tabular-nums; color:var(--mut); font-weight:700; font-size:1rem; }
+  .ix-row .ic { flex:none; color:var(--primary); width:1.5em; height:1.5em; }
+  .ix-total { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:14px 16px; border-radius:var(--r-md); background:var(--surface); color:var(--primary); font-weight:700; font-size:1.15rem; }
+  .ix-total span:last-child { font-variant-numeric:tabular-nums; }
+
   /* ===== visual: fundo suave, cartões brancos, nome sempre abaixo da foto (mais legível) ===== */
   :root { --page:#F2F5F9; --card:#FFFFFF; --shadow:0 2px 6px rgba(16,42,67,.08), 0 8px 24px rgba(16,42,67,.10); }
   body { background:var(--page); }
@@ -222,6 +241,8 @@
     <symbol id="i-go" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></symbol>
     <symbol id="i-vol-down" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M16 12h6"/></symbol>
     <symbol id="i-vol-up" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M16 12h6M19 9v6"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="2.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1.2" fill="currentColor"/><circle cx="4" cy="12" r="1.2" fill="currentColor"/><circle cx="4" cy="18" r="1.2" fill="currentColor"/></symbol>
   </defs>
 </svg>
 
@@ -452,6 +473,19 @@
       <button class="btn"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> Salvar</button>
     </div>
   </form>
+</div>
+
+<!-- ÍNDICE DO ÁLBUM -->
+<div class="overlay" id="ovIndex">
+  <div class="modal" role="dialog" aria-labelledby="ixTitle">
+    <h2 class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg> <span id="ixTitle"></span></h2>
+    <p class="hint">Toque em uma dança para começar por ela.</p>
+    <ol class="ix-list" id="ixList"></ol>
+    <div class="ix-total" id="ixTotal"></div>
+    <div class="row">
+      <button type="button" class="btn" data-close><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> Fechar</button>
+    </div>
+  </div>
 </div>
 
 <!-- CONFIRMAÇÃO -->
@@ -856,7 +890,100 @@
   function albumCard(a) {
     const list = dancesOf(a.id);
     const cover = urlOf(a.cover) || list.map(photoOf).find(Boolean) || '';
-    return makeCard(cover, a.name, list.length + (list.length === 1 ? ' dança' : ' danças'), 'folder', () => openAlbum(a.id), 'music');
+    const card = makeCard(cover, a.name, list.length + (list.length === 1 ? ' dança' : ' danças'), 'folder', () => openAlbum(a.id), 'music');
+    // botão de 3 pontinhos: abre o índice do álbum
+    const wrap = document.createElement('div');
+    wrap.className = 'albumwrap';
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'more-btn';
+    more.setAttribute('aria-label', 'Índice do álbum ' + a.name);
+    more.innerHTML = ic('dots');
+    more.onclick = (e) => { e.stopPropagation(); openIndex(a.id); };
+    wrap.append(card, more);
+    return wrap;
+  }
+
+  // ---------- duração das músicas (lida do arquivo e guardada neste aparelho) ----------
+  const durations = (() => { try { return JSON.parse(localStorage.getItem('durations') || '{}') || {}; } catch (e) { return {}; } })();
+  function rememberDuration(name, secs) {
+    if (!name || !isFinite(secs) || secs <= 0 || durations[name] === secs) return;
+    durations[name] = secs;
+    try { localStorage.setItem('durations', JSON.stringify(durations)); } catch (e) {}
+  }
+  function durationOf(name) {
+    if (!name) return Promise.resolve(NaN);
+    if (durations[name]) return Promise.resolve(durations[name]);
+    const src = urlOf(name);
+    if (!src) return Promise.resolve(NaN);
+    return new Promise(res => {
+      const a = new Audio();
+      let done = false;
+      const end = (v) => { if (done) return; done = true; clearTimeout(t); a.removeAttribute('src'); a.load(); res(v); };
+      const t = setTimeout(() => end(NaN), 8000);
+      a.preload = 'metadata';
+      a.onloadedmetadata = () => { rememberDuration(name, a.duration); end(a.duration); };
+      a.onerror = () => end(NaN);
+      a.src = src;
+    });
+  }
+  // 1:05:09 para mais de uma hora, 4:07 para menos
+  const fmtTotal = (s) => {
+    s = Math.round(s);
+    const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = String(s % 60).padStart(2, '0');
+    return h ? h + ':' + String(m).padStart(2, '0') + ':' + ss : m + ':' + ss;
+  };
+
+  // ---------- índice do álbum ----------
+  let indexToken = 0;
+  function openIndex(aid) {
+    const a = db.albums.find(x => x.id === aid);
+    if (!a) return;
+    const token = ++indexToken;
+    const list = dancesOf(aid);
+    $('#ixTitle').textContent = a.name;
+    const box = $('#ixList');
+    box.innerHTML = '';
+    const total = $('#ixTotal');
+    if (!list.length) {
+      box.innerHTML = '<li class="empty">Este álbum ainda não tem danças.</li>';
+      total.classList.add('hidden');
+      open('#ovIndex');
+      return;
+    }
+    total.classList.remove('hidden');
+    const times = list.map((d, i) => {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ix-row';
+      const n = document.createElement('span'); n.className = 'n'; n.textContent = i + 1;
+      const name = document.createElement('span'); name.className = 'ix-name'; name.textContent = d.name;
+      const time = document.createElement('span'); time.className = 'ix-time'; time.textContent = '…';
+      const main = document.createElement('span'); main.className = 'ix-main';
+      main.append(name, time);   // tempo embaixo do nome: o nome usa a largura toda
+      b.append(n, main);
+      b.insertAdjacentHTML('beforeend', ic('play'));
+      b.setAttribute('aria-label', (i + 1) + '. ' + d.name + '. Tocar');
+      b.onclick = () => { closeAll(); openDance(d.id); };
+      li.appendChild(b);
+      box.appendChild(li);
+      return time;
+    });
+    const countTxt = list.length + (list.length === 1 ? ' dança' : ' danças');
+    total.innerHTML = '';
+    const tl = document.createElement('span'); tl.textContent = 'Total: ' + countTxt;
+    const tv = document.createElement('span'); tv.id = 'ixTotalTime'; tv.textContent = '…';
+    total.append(tl, tv);
+    open('#ovIndex');
+    Promise.all(list.map((d, i) => durationOf(d.audio).then(s => {
+      if (token === indexToken) times[i].textContent = isFinite(s) ? fmt(s) : '—';
+      return s;
+    }))).then(all => {
+      if (token !== indexToken) return;
+      const known = all.filter(s => isFinite(s));
+      tv.textContent = known.length ? fmtTotal(known.reduce((x, y) => x + y, 0)) + (known.length < all.length ? ' (sem contar ' + (all.length - known.length) + ')' : '') : '—';
+    });
   }
 
   function danceCard(d, withActions) {
@@ -1209,6 +1336,8 @@
     if (!seeking) { seek.value = p; seek.style.setProperty('--p', (p / 10) + '%'); }
   }
   ['timeupdate', 'loadedmetadata', 'durationchange', 'emptied'].forEach(ev => au.addEventListener(ev, syncBar));
+  // guarda a duração da música tocada, para o índice do álbum já saber o tempo
+  au.addEventListener('loadedmetadata', () => { const d = playlist[pIndex]; if (d) rememberDuration(d.audio, au.duration); });
   seek.addEventListener('pointerdown', () => { seeking = true; });
   ['pointerup', 'pointercancel', 'change'].forEach(ev => seek.addEventListener(ev, () => { seeking = false; syncBar(); }));
   seek.addEventListener('input', () => {

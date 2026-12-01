@@ -1,7 +1,22 @@
 name: Build APK
 on:
   push:
+    # mudanças que não alteram o app não geram APK novo
+    paths-ignore:
+      - 'tests/**'
+      - 'playwright.config.js'
+      - '**/*.md'
+      - '.githooks/**'
+      - '.idea/**'
+      - 'resources/**'
+      - 'supabase/**'
   workflow_dispatch:
+
+# um push novo no mesmo branch cancela o build anterior, que ficaria desatualizado
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -10,10 +25,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm                       # reaproveita os pacotes baixados
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
+      - uses: gradle/actions/setup-gradle@v4   # cache do Gradle, das dependências e do build
       - name: Criar configuração de sincronização (senha vem dos Secrets)
         env:
           SYNC_PASSWORD: ${{ secrets.SYNC_PASSWORD }}
@@ -26,12 +43,13 @@ jobs:
             password: '${SYNC_PASSWORD}'
           };
           EOF
-      - run: npm install
+      # só as dependências do app (Capacitor); Playwright e gerador de ícones ficam de fora
+      - run: npm ci --omit=dev --no-audit --no-fund
       - run: npx cap sync android
-      - run: chmod +x android/gradlew
       - working-directory: android
-        run: ./gradlew assembleDebug
+        run: chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: danca-senior-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          compression-level: 0             # o APK já é compactado
