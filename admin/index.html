@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>Dança Sênior · Gerenciar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block">
+<style>
+  /* ================= Material Design 3 — tokens ================= */
+  :root {
+    /* cor: esquema claro gerado a partir do azul da marca */
+    --md-primary:#2F5F93; --md-on-primary:#FFFFFF; --md-primary-container:#D3E3FF; --md-on-primary-container:#001C38;
+    --md-secondary:#545F71; --md-on-secondary:#FFFFFF; --md-secondary-container:#D8E3F8; --md-on-secondary-container:#111C2B;
+    --md-tertiary:#6D5677; --md-tertiary-container:#F6D9FF; --md-on-tertiary-container:#271430;
+    --md-error:#BA1A1A; --md-on-error:#FFFFFF; --md-error-container:#FFDAD6; --md-on-error-container:#410002;
+    --md-surface:#F8F9FF; --md-on-surface:#191C20; --md-on-surface-variant:#43474E;
+    --md-surface-container-lowest:#FFFFFF; --md-surface-container-low:#F2F3FA; --md-surface-container:#ECEEF4;
+    --md-surface-container-high:#E6E8EE; --md-surface-container-highest:#E1E2E8;
+    --md-outline:#73777F; --md-outline-variant:#C3C6CF;
+    --md-inverse-surface:#2E3135; --md-inverse-on-surface:#EFF0F7; --md-inverse-primary:#A3C9FF;
+    --md-scrim:rgba(0,0,0,.32);
+    /* elevação */
+    --md-elev-1:0 1px 2px rgba(0,0,0,.3), 0 1px 3px 1px rgba(0,0,0,.15);
+    --md-elev-2:0 1px 2px rgba(0,0,0,.3), 0 2px 6px 2px rgba(0,0,0,.15);
+    --md-elev-3:0 4px 8px 3px rgba(0,0,0,.15), 0 1px 3px rgba(0,0,0,.3);
+    /* forma */
+    --md-shape-xs:4px; --md-shape-sm:8px; --md-shape-md:12px; --md-shape-lg:16px; --md-shape-xl:28px; --md-shape-full:9999px;
+    /* movimento */
+    --md-ease:cubic-bezier(.2,0,0,1); --md-ease-decel:cubic-bezier(.05,.7,.1,1); --md-dur-short:150ms; --md-dur-medium:250ms;
+    /* tipografia */
+    --md-font:Roboto,"Segoe UI",system-ui,-apple-system,sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --md-primary:#A3C9FF; --md-on-primary:#00315B; --md-primary-container:#124879; --md-on-primary-container:#D3E3FF;
+      --md-secondary:#BCC7DC; --md-on-secondary:#263141; --md-secondary-container:#3D4758; --md-on-secondary-container:#D8E3F8;
+      --md-tertiary:#D9BDE3; --md-tertiary-container:#543F5E; --md-on-tertiary-container:#F6D9FF;
+      --md-error:#FFB4AB; --md-on-error:#690005; --md-error-container:#93000A; --md-on-error-container:#FFDAD6;
+      --md-surface:#111418; --md-on-surface:#E1E2E8; --md-on-surface-variant:#C3C6CF;
+      --md-surface-container-lowest:#0C0E13; --md-surface-container-low:#191C20; --md-surface-container:#1D2024;
+      --md-surface-container-high:#282A2F; --md-surface-container-highest:#33353A;
+      --md-outline:#8D9199; --md-outline-variant:#43474E;
+      --md-inverse-surface:#E1E2E8; --md-inverse-on-surface:#2E3135; --md-inverse-primary:#2F5F93;
+    }
+  }
+
+  /* escala tipográfica */
+  .headline-small { font-size:24px; line-height:32px; font-weight:400; }
+  .title-large { font-size:22px; line-height:28px; font-weight:400; }
+  .title-medium { font-size:16px; line-height:24px; font-weight:500; letter-spacing:.15px; }
+  .title-small { font-size:14px; line-height:20px; font-weight:500; letter-spacing:.1px; }
+  .label-large { font-size:14px; line-height:20px; font-weight:500; letter-spacing:.1px; }
+  .body-medium { font-size:14px; line-height:20px; letter-spacing:.25px; }
+  .body-small { font-size:12px; line-height:16px; letter-spacing:.4px; }
+
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:var(--md-font); font-size:14px; line-height:20px; letter-spacing:.25px; background:var(--md-surface); color:var(--md-on-surface); -webkit-font-smoothing:antialiased; }
+  button, input, select { font:inherit; color:inherit; letter-spacing:inherit; }
+  h1, h2, h3, p { margin:0; }
+  .hidden { display:none !important; }
+  .msr { font-family:'Material Symbols Rounded'; font-weight:normal; font-style:normal; font-size:20px; line-height:1; width:1em; height:1em; overflow:hidden; display:inline-block; white-space:nowrap; letter-spacing:normal; text-transform:none; flex:none; font-variation-settings:'FILL' 0, 'wght' 400, 'opsz' 20; -webkit-font-feature-settings:'liga'; user-select:none; }
+  .msr.lg { font-size:24px; font-variation-settings:'FILL' 0, 'wght' 400, 'opsz' 24; }
+  .msr.fill { font-variation-settings:'FILL' 1, 'wght' 400, 'opsz' 24; }
+
+  /* ================= camada de estado (hover / foco / toque) ================= */
+  .sl { position:relative; overflow:hidden; isolation:isolate; }
+  .sl::before { content:''; position:absolute; inset:0; background:currentColor; opacity:0; transition:opacity var(--md-dur-short) var(--md-ease); pointer-events:none; z-index:-1; }
+  .sl:hover:not(:disabled)::before { opacity:.08; }
+  .sl:focus-visible::before, .sl:active:not(:disabled)::before { opacity:.12; }
+  :focus-visible { outline:3px solid var(--md-secondary); outline-offset:2px; }
+
+  /* ================= botões ================= */
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:40px; padding:0 24px; border:none; border-radius:var(--md-shape-full); font-size:14px; font-weight:500; letter-spacing:.1px; cursor:pointer; white-space:nowrap; transition:box-shadow var(--md-dur-short) var(--md-ease); }
+  .btn:has(> .msr:first-child) { padding-left:16px; }
+  .btn:disabled { cursor:default; opacity:1; color:color-mix(in srgb, var(--md-on-surface) 38%, transparent) !important; background:color-mix(in srgb, var(--md-on-surface) 12%, transparent) !important; box-shadow:none !important; border-color:transparent !important; }
+  .btn.filled { background:var(--md-primary); color:var(--md-on-primary); }
+  .btn.filled:hover:not(:disabled) { box-shadow:var(--md-elev-1); }
+  .btn.tonal { background:var(--md-secondary-container); color:var(--md-on-secondary-container); }
+  .btn.tonal:hover:not(:disabled) { box-shadow:var(--md-elev-1); }
+  .btn.outlined { background:transparent; color:var(--md-primary); border:1px solid var(--md-outline); }
+  .btn.outlined:disabled { background:transparent !important; border-color:color-mix(in srgb, var(--md-on-surface) 12%, transparent) !important; }
+  .btn.text { background:transparent; color:var(--md-primary); padding:0 12px; }
+  .btn.text:has(> .msr:first-child) { padding-left:12px; padding-right:16px; }
+  .btn.text:disabled { background:transparent !important; }
+  .btn.danger { color:var(--md-error); }
+  .btn.filled.danger { background:var(--md-error); color:var(--md-on-error); }
+
+  .icon-btn { width:40px; height:40px; border-radius:var(--md-shape-full); border:none; background:transparent; color:var(--md-on-surface-variant); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; flex:none; }
+  .icon-btn.outlined { border:1px solid var(--md-outline-variant); }
+  .icon-btn.danger { color:var(--md-error); }
+  .icon-btn:disabled { color:color-mix(in srgb, var(--md-on-surface) 38%, transparent); cursor:default; }
+
+  .fab { display:inline-flex; align-items:center; gap:12px; height:56px; padding:0 20px 0 16px; border:none; border-radius:var(--md-shape-lg); background:var(--md-primary-container); color:var(--md-on-primary-container); font-size:14px; font-weight:500; letter-spacing:.1px; cursor:pointer; box-shadow:var(--md-elev-3); transition:box-shadow var(--md-dur-short) var(--md-ease); }
+  .fab:hover { box-shadow:0 6px 10px 4px rgba(0,0,0,.15), 0 2px 3px rgba(0,0,0,.3); }
+
+  /* ================= campos de texto (outlined, rótulo flutuante) ================= */
+  .tf { position:relative; display:block; }
+  .tf input { width:100%; height:56px; padding:16px; border:1px solid var(--md-outline); border-radius:var(--md-shape-xs); background:transparent; color:var(--md-on-surface); font-size:16px; letter-spacing:.5px; outline:none; transition:border-color var(--md-dur-short) var(--md-ease); }
+  .tf input:hover { border-color:var(--md-on-surface); }
+  .tf input:focus { border:2px solid var(--md-primary); padding:15px; }
+  .tf > span { position:absolute; left:12px; top:16px; padding:0 4px; font-size:16px; line-height:24px; color:var(--md-on-surface-variant); background:var(--field-bg, var(--md-surface)); pointer-events:none; transition:all var(--md-dur-short) var(--md-ease); }
+  .tf input:focus + span, .tf input:not(:placeholder-shown) + span { top:-8px; font-size:12px; line-height:16px; }
+  .tf input:focus + span { color:var(--md-primary); }
+  .tf input.invalid { border-color:var(--md-error); }
+  .supporting { display:block; padding:4px 16px 0; font-size:12px; line-height:16px; color:var(--md-on-surface-variant); }
+
+  .file-field { display:flex; flex-direction:column; gap:8px; }
+  .file-field > .lab { font-size:12px; line-height:16px; font-weight:500; color:var(--md-on-surface-variant); padding-left:4px; }
+  .file-field input[type=file] { width:100%; padding:8px; border:1px dashed var(--md-outline); border-radius:var(--md-shape-md); color:var(--md-on-surface-variant); background:transparent; }
+  .file-field input[type=file]::file-selector-button { height:36px; padding:0 16px; margin-right:12px; border:none; border-radius:var(--md-shape-full); background:var(--md-secondary-container); color:var(--md-on-secondary-container); font:500 14px var(--md-font); cursor:pointer; }
+
+  .err { display:flex; gap:8px; align-items:flex-start; color:var(--md-on-error-container); background:var(--md-error-container); border-radius:var(--md-shape-sm); padding:10px 12px; font-size:14px; }
+  .err:empty { display:none; }
+  .hint { color:var(--md-on-surface-variant); }
+
+  /* ================= botões segmentados ================= */
+  .seg { display:flex; border:1px solid var(--md-outline); border-radius:var(--md-shape-full); overflow:hidden; height:40px; }
+  .seg button { flex:1; min-width:0; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:0 12px; border:none; border-left:1px solid var(--md-outline); background:transparent; color:var(--md-on-surface); font-size:14px; font-weight:500; letter-spacing:.1px; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .seg button:first-child { border-left:none; }
+  .seg button[aria-pressed=true] { background:var(--md-secondary-container); color:var(--md-on-secondary-container); }
+  /* ::before é a camada de estado; o ✓ do item selecionado usa ::after, posto antes do texto */
+  .seg button[aria-pressed=true]::after { content:'check'; order:-1; font-family:'Material Symbols Rounded'; font-size:18px; line-height:1; font-feature-settings:'liga'; }
+  .seg button:focus-visible { outline-offset:-3px; }
+
+  select.md-select { height:40px; padding:0 36px 0 14px; border:1px solid var(--md-outline); border-radius:var(--md-shape-xs); background:transparent; color:var(--md-on-surface); font-size:14px; appearance:none; background-image:linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position:calc(100% - 18px) 18px, calc(100% - 13px) 18px; background-size:5px 5px; background-repeat:no-repeat; cursor:pointer; }
+  select.md-select option { background:var(--md-surface-container); color:var(--md-on-surface); }
+
+  /* ================= slider ================= */
+  input[type=range].md-slider { -webkit-appearance:none; appearance:none; width:100%; height:20px; background:transparent; cursor:pointer; --p:50%; margin:0; }
+  .md-slider::-webkit-slider-runnable-track { height:4px; border-radius:2px; background:linear-gradient(to right, var(--md-primary) var(--p), var(--md-secondary-container) var(--p)); }
+  .md-slider::-webkit-slider-thumb { -webkit-appearance:none; width:20px; height:20px; margin-top:-8px; border-radius:50%; background:var(--md-primary); box-shadow:var(--md-elev-1); transition:box-shadow var(--md-dur-short) var(--md-ease); }
+  .md-slider:hover::-webkit-slider-thumb { box-shadow:0 0 0 10px color-mix(in srgb, var(--md-primary) 8%, transparent); }
+  .md-slider:active::-webkit-slider-thumb { box-shadow:0 0 0 10px color-mix(in srgb, var(--md-primary) 12%, transparent); }
+  .md-slider::-moz-range-track { height:4px; border-radius:2px; background:var(--md-secondary-container); }
+  .md-slider::-moz-range-progress { height:4px; border-radius:2px; background:var(--md-primary); }
+  .md-slider::-moz-range-thumb { width:20px; height:20px; border:none; border-radius:50%; background:var(--md-primary); }
+  .md-slider:focus-visible { outline:none; }
+  .md-slider:focus-visible::-webkit-slider-thumb { outline:3px solid var(--md-secondary); outline-offset:2px; }
+
+  /* ================= superfícies ================= */
+  .card { background:var(--md-surface-container-low); border-radius:var(--md-shape-md); }
+  .card.outlined { background:var(--md-surface); border:1px solid var(--md-outline-variant); }
+  .card.elevated { background:var(--md-surface-container-low); box-shadow:var(--md-elev-1); }
+
+  /* entrada */
+  .login { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; background:radial-gradient(1200px 600px at 20% 0%, var(--md-primary-container), transparent 60%), var(--md-surface); }
+  .login-card { --field-bg:var(--md-surface-container-low); background:var(--md-surface-container-low); border-radius:var(--md-shape-xl); box-shadow:var(--md-elev-2); padding:40px 32px 32px; width:100%; max-width:420px; display:flex; flex-direction:column; gap:20px; }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .brand-mark { width:48px; height:48px; border-radius:var(--md-shape-lg); background:var(--md-primary-container); color:var(--md-on-primary-container); display:flex; align-items:center; justify-content:center; }
+  .brand-mark .msr { font-size:28px; }
+
+  /* barra superior */
+  .top { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:8px; height:64px; padding:0 16px 0 20px; background:var(--md-surface); transition:background var(--md-dur-medium) var(--md-ease), box-shadow var(--md-dur-medium) var(--md-ease); }
+  .top.scrolled { background:var(--md-surface-container); }
+  .top .brand { flex:1; min-width:0; }
+  .top .brand-mark { width:40px; height:40px; border-radius:var(--md-shape-md); }
+  .top .brand-mark .msr { font-size:24px; }
+  .top .sub { color:var(--md-on-surface-variant); }
+  .status { color:var(--md-on-surface-variant); margin-right:8px; display:inline-flex; align-items:center; gap:6px; }
+  .status.saving { color:var(--md-primary); }
+  .status.saving::before { content:''; width:14px; height:14px; border-radius:50%; border:2px solid currentColor; border-right-color:transparent; animation:spin .8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  /* três painéis: álbuns | detalhes | prévia */
+  .layout { display:grid; grid-template-columns:300px minmax(0,1fr) 400px; gap:16px; padding:0 16px 24px; align-items:start; }
+  @media (max-width:1240px) { .layout { grid-template-columns:280px minmax(0,1fr); } .preview { grid-column:1 / -1; position:static !important; } }
+  @media (max-width:760px) { .layout { grid-template-columns:1fr; padding:0 8px 16px; } .top .sub { display:none; } }
+
+  /* painel de álbuns (estilo gaveta de navegação) */
+  .drawer { background:var(--md-surface-container-low); border-radius:var(--md-shape-lg); padding:12px; position:sticky; top:72px; max-height:calc(100vh - 88px); overflow:auto; }
+  .drawer .fab { margin:4px 4px 16px; }
+  .drawer-title { padding:8px 16px; color:var(--md-on-surface-variant); }
+  .album-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px; }
+  .album-item { width:100%; display:flex; align-items:center; gap:12px; min-height:64px; padding:8px 12px 8px 8px; border:none; border-radius:var(--md-shape-lg); background:transparent; color:var(--md-on-surface-variant); cursor:pointer; text-align:left; }
+  .album-item[aria-current=true] { background:var(--md-secondary-container); color:var(--md-on-secondary-container); }
+  .album-item .th { width:64px; aspect-ratio:16/10; border-radius:var(--md-shape-sm); flex:none; background:var(--md-surface-container-highest) center/cover no-repeat; display:flex; align-items:center; justify-content:center; color:var(--md-on-surface-variant); }
+  .album-item .nm { font-size:14px; font-weight:500; letter-spacing:.1px; color:var(--md-on-surface); overflow-wrap:anywhere; }
+  .album-item[aria-current=true] .nm { color:var(--md-on-secondary-container); }
+  .album-item .ct { font-size:12px; line-height:16px; letter-spacing:.4px; }
+  .side-empty { color:var(--md-on-surface-variant); padding:8px 16px; }
+
+  /* detalhes */
+  .detail { display:flex; flex-direction:column; gap:16px; min-width:0; }
+  .d-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:8px 4px; }
+  .d-head h2 { flex:1 1 200px; overflow-wrap:anywhere; }
+  .section { padding:16px; }
+  .sec-title { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; flex-wrap:wrap; }
+  .cover-row { display:flex; gap:20px; align-items:center; flex-wrap:wrap; }
+  .thumb { position:relative; aspect-ratio:16/10; border-radius:var(--md-shape-md); overflow:hidden; background:var(--md-surface-container-highest); display:flex; align-items:center; justify-content:center; color:var(--md-on-surface-variant); }
+  .thumb img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .thumb > .msr { font-size:40px; }
+  .thumb .missing { position:absolute; left:8px; right:8px; bottom:8px; font-size:12px; line-height:16px; background:var(--md-inverse-surface); color:var(--md-inverse-on-surface); border-radius:var(--md-shape-xs); padding:4px 8px; text-align:center; }
+  .cover-row .thumb { width:260px; }
+  .cover-info { flex:1 1 220px; display:flex; flex-direction:column; gap:12px; }
+  .btns { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .chip { display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px 0 8px; border-radius:var(--md-shape-sm); border:1px solid var(--md-outline-variant); color:var(--md-on-surface-variant); font-weight:500; align-self:flex-start; }
+  .chip .msr { font-size:18px; color:var(--md-primary); }
+  .dance-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px; }
+  .dance-item { background:var(--md-surface-container-lowest); border:1px solid var(--md-outline-variant); border-radius:var(--md-shape-md); overflow:hidden; display:flex; flex-direction:column; transition:box-shadow var(--md-dur-short) var(--md-ease), border-color var(--md-dur-short) var(--md-ease); }
+  .dance-item:hover { box-shadow:var(--md-elev-1); }
+  .dance-item.sel { border-color:var(--md-primary); box-shadow:0 0 0 1px var(--md-primary); }
+  .dance-item .thumb { border-radius:0; cursor:zoom-in; }
+  .dance-item .body { padding:12px 8px 8px 16px; display:flex; flex-direction:column; gap:8px; }
+  .dance-item .nm { overflow-wrap:anywhere; }
+  .dance-item .n { color:var(--md-on-surface-variant); margin-right:4px; }
+  .dance-item .btns { gap:0; }
+  .dance-item .btns .btn { margin-right:auto; height:36px; }
+  .empty-box { text-align:center; color:var(--md-on-surface-variant); padding:40px 16px; display:flex; flex-direction:column; align-items:center; gap:12px; }
+  .empty-box .msr { font-size:48px; color:var(--md-outline); }
+
+  /* prévia */
+  .preview { position:sticky; top:72px; display:flex; flex-direction:column; gap:12px; padding:16px; }
+  .pv-bar { display:flex; flex-direction:column; gap:12px; }
+  .pv-row { display:flex; gap:8px; }
+  .pv-row .seg { flex:1; }
+  .device { width:max-content; margin:4px auto 0; background:#1B1B1F; border-radius:36px; padding:10px; box-shadow:var(--md-elev-2); }
+  .device.tablet { border-radius:24px; padding:14px; }
+  .device .screen { overflow:hidden; border-radius:26px; background:#fff; position:relative; }
+  .device.tablet .screen { border-radius:12px; }
+  .device iframe { border:0; display:block; transform-origin:0 0; background:#F2F5F9; }
+  .pv-note { color:var(--md-on-surface-variant); text-align:center; }
+
+  /* diálogos */
+  dialog { border:none; border-radius:var(--md-shape-xl); padding:0; background:var(--md-surface-container-high); color:var(--md-on-surface); box-shadow:var(--md-elev-3); max-width:calc(100vw - 32px); --field-bg:var(--md-surface-container-high); }
+  dialog::backdrop { background:var(--md-scrim); }
+  dialog[open] { animation:dlgIn var(--md-dur-medium) var(--md-ease-decel); }
+  dialog[open]::backdrop { animation:fadeIn var(--md-dur-medium) var(--md-ease); }
+  @keyframes dlgIn { from { opacity:0; transform:translateY(-12px) scale(.98); } }
+  @keyframes fadeIn { from { opacity:0; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+  .dlg { padding:24px; display:flex; flex-direction:column; gap:20px; width:440px; max-width:100%; }
+  .dlg-icon { align-self:center; color:var(--md-secondary); }
+  .dlg h2 { font-size:24px; line-height:32px; font-weight:400; }
+  .dlg.center h2 { text-align:center; }
+  .row { display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; padding-top:4px; }
+
+  /* editor de foto (diálogo amplo) */
+  #dlgEditor { width:1240px; max-height:calc(100vh - 32px); background:var(--md-surface-container-low); }
+  .ed { display:grid; grid-template-columns:minmax(0,1fr) 380px; grid-template-rows:auto 1fr auto; gap:0 24px; padding:16px 24px 20px; max-height:calc(100vh - 32px); }
+  .ed > header { grid-column:1 / -1; display:flex; align-items:center; gap:12px; margin:0 -8px 16px; }
+  .ed > header .titles { flex:1; min-width:0; }
+  .ed-left { display:flex; flex-direction:column; gap:16px; min-width:0; overflow:auto; padding:2px; }
+  .ed-left > * { flex-shrink:0; }   /* sem isso, itens com overflow:hidden (o seletor de formato) encolhem até sumir */
+  .ed-right { overflow:auto; background:var(--md-surface-container); border-radius:var(--md-shape-lg); padding:16px; }
+  .ed > footer { grid-column:1 / -1; display:flex; gap:8px; align-items:center; justify-content:flex-end; padding-top:16px; }
+  .ed > footer .err { margin-right:auto; }
+  @media (max-width:1000px) { .ed { grid-template-columns:1fr; overflow:auto; } .ed-left, .ed-right { overflow:visible; } .ed-right { margin-top:16px; } }
+  .stage-wrap { position:sticky; top:0; z-index:2; box-shadow:0 6px 12px -8px rgba(0,0,0,.35); display:flex; justify-content:center; background:repeating-conic-gradient(var(--md-surface-container-high) 0 25%, var(--md-surface-container) 0 50%) 0 0/20px 20px; border-radius:var(--md-shape-lg); padding:12px; }
+  #edStage { display:block; cursor:grab; touch-action:none; border-radius:var(--md-shape-xs); box-shadow:0 0 0 2px var(--md-primary), var(--md-elev-2); }
+  #edStage.drag { cursor:grabbing; }
+  #edStage.fixed { cursor:default; }
+  .tools { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px 24px; padding:4px 4px 0; }
+  .tool { display:flex; flex-direction:column; gap:8px; }
+  .tool-head { display:flex; justify-content:space-between; align-items:center; font-size:14px; font-weight:500; letter-spacing:.1px; }
+  .tool-group { display:flex; flex-direction:column; gap:12px; padding:16px; border-radius:var(--md-shape-lg); background:var(--md-surface-container); }
+  .group-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:-6px -8px -6px 0; }
+  .group-title { display:flex; align-items:center; gap:8px; color:var(--md-on-surface-variant); }
+  .group-title .msr { color:var(--md-primary); }
+  .tool-hint { color:var(--md-on-surface-variant); font-weight:400; }
+  .tool.changed .tool-head .val { color:var(--md-primary); font-weight:500; }
+  .presets { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip-btn { display:inline-flex; align-items:center; gap:8px; height:32px; padding:0 16px 0 8px; border:1px solid var(--md-outline-variant); border-radius:var(--md-shape-sm); background:transparent; color:var(--md-on-surface-variant); font-size:14px; font-weight:500; letter-spacing:.1px; cursor:pointer; }
+  .chip-btn .msr { font-size:18px; color:var(--md-primary); }
+  .chip-btn[aria-pressed=true] { background:var(--md-secondary-container); color:var(--md-on-secondary-container); border-color:transparent; }
+  .chip-btn[aria-pressed=true] .msr { color:var(--md-on-secondary-container); }
+  .md-slider.tinted::-webkit-slider-runnable-track { height:6px; border-radius:3px; background:var(--track); }
+  .md-slider.tinted::-webkit-slider-thumb { margin-top:-7px; background:#fff; border:2px solid var(--md-primary); }
+  .md-slider.tinted::-moz-range-track { height:6px; background:var(--track); }
+  .md-slider.tinted::-moz-range-progress { background:transparent; }
+  .md-slider.tinted::-moz-range-thumb { background:#fff; border:2px solid var(--md-primary); }
+  .angle-end { display:inline-flex; align-items:center; gap:2px; margin:-8px -8px -8px 0; }
+  .icon-btn.small { width:32px; height:32px; }
+  .ticks { display:flex; justify-content:space-between; color:var(--md-on-surface-variant); margin-top:-4px; }
+  .tool-head .val { color:var(--md-on-surface-variant); font-weight:400; font-variant-numeric:tabular-nums; }
+
+  /* snackbar */
+  .toast { position:fixed; left:24px; bottom:24px; display:flex; align-items:center; gap:12px; min-height:48px; min-width:288px; max-width:min(560px, calc(100% - 48px)); padding:14px 16px; border-radius:var(--md-shape-xs); background:var(--md-inverse-surface); color:var(--md-inverse-on-surface); box-shadow:var(--md-elev-3); z-index:100; font-size:14px; animation:snackIn var(--md-dur-medium) var(--md-ease-decel); }
+  .toast.bad { background:var(--md-error-container); color:var(--md-on-error-container); }
+  @keyframes snackIn { from { opacity:0; transform:translateY(16px); } }
+</style>
+</head>
+<body>
+
+<!-- ENTRADA -->
+<div class="login hidden" id="loginView">
+  <form class="login-card" id="formLogin" novalidate>
+    <div class="brand">
+      <div class="brand-mark"><span class="msr fill" aria-hidden="true">music_note</span></div>
+      <div><h1 class="headline-small">Dança Sênior</h1><p class="body-medium hint">Gerenciar álbuns e fotos</p></div>
+    </div>
+    <p class="body-medium hint">As mudanças chegam aos aparelhos quando o app for aberto.</p>
+    <label class="tf"><input type="email" name="email" placeholder=" " autocomplete="username" required><span>E-mail</span></label>
+    <label class="tf"><input type="password" name="password" placeholder=" " autocomplete="current-password" required><span>Senha</span></label>
+    <div class="err" id="loginErr" role="alert"></div>
+    <button class="btn filled sl" type="submit">Entrar</button>
+  </form>
+</div>
+
+<!-- SITE -->
+<div class="hidden" id="appView">
+  <header class="top" id="topBar">
+    <div class="brand">
+      <div class="brand-mark"><span class="msr fill" aria-hidden="true">music_note</span></div>
+      <div><h1 class="title-large">Dança Sênior</h1><div class="sub body-small">Gerenciar álbuns e fotos</div></div>
+    </div>
+    <span class="status body-small" id="status" role="status" aria-live="polite"></span>
+    <button class="icon-btn sl" id="btnReload" aria-label="Atualizar" title="Atualizar"><span class="msr lg" aria-hidden="true">refresh</span></button>
+    <button class="btn text sl" id="btnLogout"><span class="msr" aria-hidden="true">logout</span>Sair</button>
+  </header>
+  <div class="layout">
+    <nav class="drawer" aria-label="Álbuns">
+      <button class="fab sl" id="btnNewAlbum"><span class="msr lg" aria-hidden="true">add</span>Novo álbum</button>
+      <h2 class="drawer-title title-small">Álbuns</h2>
+      <ul class="album-list" id="albumList"></ul>
+    </nav>
+    <main class="detail" id="detail"></main>
+    <section class="preview card" aria-label="Prévia no aparelho">
+      <h2 class="title-medium">Prévia no aparelho</h2>
+      <div id="pvMain"></div>
+      <p class="pv-note body-small">O app fica assim na tela do aparelho.</p>
+    </section>
+  </div>
+</div>
+
+<!-- DIÁLOGOS -->
+<dialog id="dlgText"><form class="dlg" method="dialog" novalidate>
+  <h2 id="tTitle"></h2>
+  <label class="tf"><input type="text" name="v" maxlength="60" placeholder=" " autocomplete="off"><span id="tLabel"></span></label>
+  <div class="err" id="tErr" role="alert"></div>
+  <div class="row"><button type="button" class="btn text sl" data-close>Cancelar</button><button class="btn text sl" type="submit" id="tOk">Salvar</button></div>
+</form></dialog>
+
+<dialog id="dlgConfirm"><form class="dlg center" method="dialog">
+  <span class="msr lg dlg-icon" aria-hidden="true">delete</span>
+  <h2 id="cTitle"></h2>
+  <p class="body-medium hint" id="cMsg"></p>
+  <div class="row"><button type="button" class="btn text sl" data-close>Cancelar</button><button class="btn text danger sl" type="submit" id="cOk"></button></div>
+</form></dialog>
+
+<dialog id="dlgAlbum"><form class="dlg" id="formAlbum" novalidate>
+  <h2>Novo álbum</h2>
+  <label class="tf"><input type="text" name="name" maxlength="60" placeholder=" " autocomplete="off"><span>Nome do álbum</span></label>
+  <label class="file-field"><span class="lab">Capa (opcional)</span><input type="file" name="cover" accept="image/*"><span class="supporting">Sem capa, o app usa a foto da primeira dança.</span></label>
+  <div class="err" id="aErr" role="alert"></div>
+  <div class="row"><button type="button" class="btn text sl" data-close>Cancelar</button><button class="btn filled sl" type="submit">Continuar</button></div>
+</form></dialog>
+
+<dialog id="dlgDance"><form class="dlg" id="formDance" novalidate>
+  <h2>Nova dança</h2>
+  <label class="tf"><input type="text" name="name" maxlength="60" placeholder=" " autocomplete="off"><span>Nome da dança</span></label>
+  <label class="file-field"><span class="lab">Foto da coreografia</span><input type="file" name="photo" accept="image/*"></label>
+  <label class="file-field"><span class="lab">Música</span><input type="file" name="audio" accept="audio/*"></label>
+  <div class="err" id="dErr" role="alert"></div>
+  <div class="row"><button type="button" class="btn text sl" data-close>Cancelar</button><button class="btn filled sl" type="submit">Continuar para a foto</button></div>
+</form></dialog>
+
+<dialog id="dlgEditor" aria-labelledby="edTitle">
+  <div class="ed">
+    <header>
+      <button type="button" class="icon-btn sl" id="edClose" aria-label="Fechar sem salvar"><span class="msr lg" aria-hidden="true">close</span></button>
+      <div class="titles">
+        <h2 class="title-large" id="edTitle">Ajustar foto</h2>
+        <p class="body-medium hint">Arraste a foto para posicionar e use o zoom para aproximar. A prévia mostra como fica no aparelho.</p>
+      </div>
+    </header>
+    <div class="ed-left">
+      <div class="seg" role="group" aria-label="Formato">
+        <button type="button" class="sl" data-mode="card" aria-pressed="true">Formato do cartão</button>
+        <button type="button" class="sl" data-mode="full" aria-pressed="false">Foto inteira</button>
+      </div>
+      <div class="stage-wrap" id="stageWrap"><canvas id="edStage" tabindex="0" aria-label="Foto: arraste para posicionar, use + e − para o zoom"></canvas></div>
+      <section class="tool-group">
+        <h3 class="title-small group-title"><span class="msr" aria-hidden="true">crop_rotate</span>Enquadramento</h3>
+        <div class="tools">
+          <div class="tool" id="zoomTool"><div class="tool-head">Zoom <span class="val" id="vZoom">100%</span></div><input type="range" class="md-slider" id="edZoom" min="1" max="5" step="0.01" value="1" aria-label="Zoom"></div>
+          <div class="tool" id="angleTool">
+            <div class="tool-head">Ângulo <span class="angle-end"><span class="val" id="vAngle">0°</span><button type="button" class="icon-btn small sl" id="edAngle0" aria-label="Voltar o ângulo para 0°" title="Voltar para 0°"><span class="msr" aria-hidden="true">restart_alt</span></button></span></div>
+            <input type="range" class="md-slider" id="edAngle" min="-45" max="45" step="0.5" value="0" aria-label="Ângulo (endireitar a foto)">
+            <div class="ticks body-small" aria-hidden="true"><span>−45°</span><span>0°</span><span>+45°</span></div>
+          </div>
+          <div class="tool"><div class="tool-head">Girar 90° e centralizar</div>
+            <div class="btns">
+              <button type="button" class="icon-btn outlined sl" id="edRotL" aria-label="Girar para a esquerda" title="Girar para a esquerda"><span class="msr lg" aria-hidden="true">rotate_left</span></button>
+              <button type="button" class="icon-btn outlined sl" id="edRotR" aria-label="Girar para a direita" title="Girar para a direita"><span class="msr lg" aria-hidden="true">rotate_right</span></button>
+              <button type="button" class="btn outlined sl" id="edCenter"><span class="msr" aria-hidden="true">center_focus_strong</span>Centralizar</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="tool-group">
+        <div class="group-head">
+          <h3 class="title-small group-title"><span class="msr" aria-hidden="true">palette</span>Cor e luz</h3>
+          <button type="button" class="btn text sl" id="edColorReset"><span class="msr" aria-hidden="true">restart_alt</span>Redefinir cor</button>
+        </div>
+        <div class="presets" role="group" aria-label="Ajustes prontos" id="edPresets"></div>
+        <div class="tools" id="colorTools"></div>
+      </section>
+      <div class="btns"><button type="button" class="btn text sl" id="edReset"><span class="msr" aria-hidden="true">undo</span>Desfazer todos os ajustes</button></div>
+    </div>
+    <div class="ed-right"><div id="pvEditor"></div></div>
+    <footer>
+      <div class="err" id="edErr" role="alert"></div>
+      <button type="button" class="btn text sl" id="edCancel">Cancelar</button>
+      <button type="button" class="btn filled sl" id="edSave">Salvar foto</button>
+    </footer>
+  </div>
+</dialog>
+
+<input type="file" id="filePick" class="hidden">
+<div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="../www/supabase.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+  const C = window.ADMIN_CONFIG;
+  const BUCKET = 'dancas';
+  const LIVE = '__live__';                       // nome falso da foto que está sendo ajustada
+  const uid = () => Math.random().toString(36).slice(2, 10);
+  const norm = (s) => (s || '').toString().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+  const hueOf = (s) => { let h = 0; for (const ch of norm(s)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const hhmm = () => new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+  const isImage = (f) => (f.type || '').startsWith('image/') || /\.(jpe?g|png|gif|webp|heic|heif|bmp)$/i.test(f.name);
+  const isAudio = (f) => (f.type || '').startsWith('audio/') || /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|wma)$/i.test(f.name);
+  const extOf = (f) => { const m = /\.([a-z0-9]+)$/i.exec(f.name || ''); return m ? m[1].toLowerCase() : ((f.type || '').split('/')[1] || 'bin'); };
+  // ícones Material Symbols (o nome do ícone vira desenho pela fonte; fica oculto para leitores de tela)
+  const ICONS = { folder: 'photo_album', music: 'music_note', plus: 'add', crop: 'crop', image: 'add_photo_alternate', edit: 'edit', trash: 'delete', swap: 'imagesmode', reset: 'hide_image', empty: 'library_music' };
+  const aic = (n, cls) => '<span class="msr' + (cls ? ' ' + cls : '') + '" aria-hidden="true">' + (ICONS[n] || n) + '</span>';
+  class UserError extends Error {}
+
+  // ---------- avisos ----------
+  let toastTimer = null;
+  function toast(msg, bad) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.toggle('bad', !!bad);
+    t.classList.add('hidden'); void t.offsetWidth;   // reinicia a animação de entrada
+    t.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.add('hidden'), bad ? 6000 : 3000);
+  }
+  function setStatus(msg, saving) { const s = $('#status'); s.textContent = msg; s.classList.toggle('saving', !!saving); }
+  const errText = (e) => (e && (e.message || e.error_description)) || String(e);
+
+  // ---------- servidor ----------
+  let sb = null;
+  let state = null;           // { albums, dances, trash, rev } — igual ao app
+  const urls = {};            // nome do arquivo -> endereço para mostrar
+  let selAlbum = null, selDance = null;
+
+  const blank = () => ({ albums: [], dances: [], trash: [], rev: 0 });
+  function normalize(s) {
+    s = s ? JSON.parse(JSON.stringify(s)) : blank();
+    s.albums = s.albums || []; s.dances = s.dances || []; s.trash = s.trash || []; s.rev = s.rev || 0;
+    return s;
+  }
+  const allDances = (s) => [...s.dances, ...s.trash.flatMap(en => en.type === 'album' ? (en.dances || []) : (en.dance ? [en.dance] : []))];
+  const dancesOf = (s, aid) => s.dances.filter(d => d.album === aid);
+
+  async function fetchState() {
+    const { data, error } = await sb.from('app_state').select('data').eq('id', 'main').maybeSingle();
+    if (error) throw error;
+    return (data && data.data) || null;
+  }
+  // endereços temporários das fotos (o armazenamento é privado)
+  async function signAll() {
+    const names = new Set();
+    state.albums.forEach(a => a.cover && names.add(a.cover));
+    state.dances.forEach(d => d.photo && names.add(d.photo));
+    const need = [...names].filter(n => !urls[n]);
+    if (!need.length) return;
+    const { data, error } = await sb.storage.from(BUCKET).createSignedUrls(need, 6 * 3600);
+    if (error) { console.warn('[fotos]', errText(error)); return; }
+    (data || []).forEach((r, i) => { if (r && !r.error && r.signedUrl) urls[need[i]] = r.signedUrl; });
+  }
+  async function load() {
+    setStatus('Carregando…', true);
+    try {
+      state = normalize(await fetchState());
+      await signAll();
+      render();
+      setStatus('Atualizado às ' + hhmm());
+    } catch (e) {
+      setStatus('');
+      if (e && (e.status === 401 || /jwt/i.test(errText(e)))) { showLogin(); return; }   // sessão expirou
+      toast('Não consegui carregar os dados: ' + errText(e), true);
+    }
+  }
+
+  // Toda mudança relê os dados do servidor, aplica a alteração e grava tudo de volta,
+  // com uma versão (rev) maior que a de lá. É a mesma regra usada pelo app: vale a última alteração.
+  let queue = Promise.resolve();
+  function mutate(fn, okMsg) {
+    const run = async () => {
+      setStatus('Salvando…', true);
+      const remote = await fetchState();
+      const s = normalize(remote);
+      fn(s);
+      s.rev = Math.max(Date.now(), ((remote && remote.rev) || 0) + 1);
+      const { error } = await sb.from('app_state').upsert({ id: 'main', data: s, updated_at: new Date().toISOString() });
+      if (error) throw error;
+      state = s;
+      await signAll();
+      render();
+      setStatus('Salvo às ' + hhmm());
+      if (okMsg) toast(okMsg);
+    };
+    const p = queue.then(run, run);
+    queue = p.catch(() => {});
+    return p.catch(e => { setStatus(''); throw e; });
+  }
+  // grava sempre com um nome novo: os aparelhos só baixam arquivos que ainda não têm
+  async function upload(blob, ext, type) {
+    const name = uid() + '.' + ext;
+    const { error } = await sb.storage.from(BUCKET).upload(name, blob, { contentType: type, upsert: false });
+    if (error) throw error;
+    urls[name] = URL.createObjectURL(blob);
+    return name;
+  }
+
+  // ---------- regras de nome (as mesmas do app) ----------
+  function albumNameError(s, name, exceptId) {
+    if (!name) return 'Digite o nome do álbum.';
+    if (name.length < 3) return 'Use pelo menos 3 letras no nome.';
+    if (s.albums.some(a => a.id !== exceptId && norm(a.name) === norm(name))) return 'Já existe um álbum com esse nome.';
+    return '';
+  }
+  function danceNameError(s, name, exceptId) {
+    if (!name) return 'Digite o nome da dança.';
+    if (name.length < 3) return 'Use pelo menos 3 letras no nome.';
+    if (allDances(s).some(d => d.id !== exceptId && norm(d.name) === norm(name))) return 'Já existe uma dança com esse nome (veja também a lixeira do app).';
+    return '';
+  }
+  const must = (msg) => { if (msg) throw new UserError(msg); };
+  const findAlbum = (s, id) => { const a = s.albums.find(x => x.id === id); if (!a) throw new UserError('Esse álbum não existe mais (foi apagado em outro aparelho).'); return a; };
+  const findDance = (s, id) => { const d = s.dances.find(x => x.id === id); if (!d) throw new UserError('Essa dança não existe mais (foi apagada em outro aparelho).'); return d; };
+
+  // ---------- janelas ----------
+  $$('dialog [data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+
+  function askText({ title, label, value, ok, check }) {
+    const d = $('#dlgText'), f = $('form', d), inp = f.v;
+    $('#tTitle').textContent = title; $('#tLabel').textContent = label; $('#tOk').textContent = ok || 'Salvar';
+    $('#tErr').textContent = ''; inp.value = value || '';
+    return new Promise(res => {
+      let done = false;
+      f.onsubmit = (e) => {
+        e.preventDefault();
+        const v = inp.value.trim(), msg = check(v);
+        if (msg) { $('#tErr').textContent = msg; inp.focus(); return; }
+        done = true; d.close(); res(v);
+      };
+      d.onclose = () => { if (!done) res(null); };
+      d.showModal(); inp.select();
+    });
+  }
+  function confirmBox({ title, msg, ok }) {
+    const d = $('#dlgConfirm'), f = $('form', d);
+    $('#cTitle').textContent = title; $('#cMsg').textContent = msg; $('#cOk').textContent = ok;
+    return new Promise(res => {
+      let done = false;
+      f.onsubmit = (e) => { e.preventDefault(); done = true; d.close(); res(true); };
+      d.onclose = () => { if (!done) res(false); };
+      d.showModal();
+    });
+  }
+  function pickFile(accept) {
+    const inp = $('#filePick');
+    inp.value = ''; inp.accept = accept;
+    return new Promise(res => { inp.onchange = () => res(inp.files[0] || null); inp.click(); });
+  }
+
+  // ---------- lista de álbuns ----------
+  function coverName(s, a) {
+    if (a.cover && (a.cover === LIVE || urls[a.cover])) return a.cover;
+    const d = dancesOf(s, a.id).find(x => x.photo && (x.photo === LIVE || urls[x.photo]));
+    return d ? d.photo : '';
+  }
+  function renderAlbums() {
+    const ul = $('#albumList');
+    ul.innerHTML = '';
+    if (!state.albums.length) { ul.innerHTML = '<li class="side-empty">Nenhum álbum ainda.</li>'; return; }
+    state.albums.forEach(a => {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.className = 'album-item sl';
+      b.setAttribute('aria-current', String(a.id === selAlbum));
+      b.style.setProperty('--hue', hueOf(a.name));
+      const c = coverName(state, a);
+      const th = document.createElement('span'); th.className = 'th';
+      if (c) th.style.backgroundImage = 'url("' + urls[c] + '")'; else th.innerHTML = aic('folder');
+      const tx = document.createElement('span');
+      const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = a.name;
+      const ct = document.createElement('div'); ct.className = 'ct'; ct.textContent = plural(dancesOf(state, a.id).length, 'dança', 'danças');
+      tx.append(nm, ct); b.append(th, tx);
+      b.onclick = () => { selAlbum = a.id; selDance = null; render(); };
+      li.appendChild(b); ul.appendChild(li);
+    });
+  }
+
+  // ---------- detalhes do álbum ----------
+  function thumbHtml(name, label, icon) {
+    const u = name && urls[name];
+    return '<div class="thumb" style="--hue:' + hueOf(label) + '">' + (u ? '<img alt="" src="' + esc(u) + '">' : aic(icon) + (name ? '<span class="missing">Foto ainda não enviada pelo aparelho</span>' : '')) + '</div>';
+  }
+  function renderDetail() {
+    const box = $('#detail');
+    const a = state.albums.find(x => x.id === selAlbum);
+    if (!a) {
+      box.innerHTML = '<div class="card empty-box">' + aic('empty') + '<p class="title-medium">' + (state.albums.length ? 'Escolha um álbum na lista' : 'Nenhum álbum ainda') + '</p>' +
+        '<p class="body-medium">' + (state.albums.length ? 'Os detalhes aparecem aqui.' : 'Crie o primeiro com o botão <b>Novo álbum</b>.') + '</p></div>';
+      return;
+    }
+    const list = dancesOf(state, a.id);
+    const ownCover = !!a.cover;
+    box.innerHTML =
+      '<div class="d-head"><h2 class="headline-small" id="dName"></h2>' +
+        '<button class="btn outlined sl" id="btnRenameAlbum">' + aic('edit') + 'Renomear</button>' +
+        '<button class="btn text danger sl" id="btnDelAlbum">' + aic('trash') + 'Excluir álbum</button></div>' +
+      '<section class="card section"><div class="sec-title"><h3 class="title-medium">Capa do álbum</h3></div><div class="cover-row">' +
+        thumbHtml(coverName(state, a), a.name, 'folder') +
+        '<div class="cover-info"><span class="chip body-medium">' + aic(ownCover ? 'image' : 'music') + (ownCover ? 'Capa própria' : 'Usa a foto da primeira dança') + '</span>' +
+        '<div class="btns">' +
+          '<button class="btn filled sl" id="btnCoverNew">' + aic('image') + (ownCover ? 'Trocar capa' : 'Escolher capa') + '</button>' +
+          (ownCover ? '<button class="btn tonal sl" id="btnCoverAdjust">' + aic('crop') + 'Ajustar capa</button>' +
+                      '<button class="btn text sl" id="btnCoverClear">' + aic('reset') + 'Usar a foto da 1ª dança</button>' : '') +
+        '</div></div></div></section>' +
+      '<section class="card section"><div class="sec-title"><h3 class="title-medium">Danças · ' + list.length + '</h3>' +
+        '<button class="btn tonal sl" id="btnNewDance">' + aic('plus') + 'Nova dança</button></div>' +
+        (list.length ? '<div class="dance-grid" id="danceGrid"></div>' : '<div class="empty-box">' + aic('music') + '<p class="body-medium">Este álbum ainda não tem danças.</p></div>') +
+      '</section>';
+    $('#dName').textContent = a.name;
+    $('#btnRenameAlbum').onclick = () => renameAlbum(a.id);
+    $('#btnDelAlbum').onclick = () => deleteAlbum(a.id);
+    $('#btnCoverNew').onclick = async () => { const f = await pickFile('image/*'); if (f) openEditor({ kind: 'album', id: a.id, file: f }); };
+    if (ownCover) {
+      $('#btnCoverAdjust').onclick = () => openEditor({ kind: 'album', id: a.id, stored: a.cover });
+      $('#btnCoverClear').onclick = () => mutate(s => { findAlbum(s, a.id).cover = ''; }, 'O álbum agora usa a foto da primeira dança').catch(fail);
+    }
+    $('#btnNewDance').onclick = () => newDance(a.id);
+    const grid = $('#danceGrid');
+    list.forEach((d, i) => {
+      const it = document.createElement('div');
+      it.className = 'dance-item' + (d.id === selDance ? ' sel' : '');
+      it.innerHTML = thumbHtml(d.photo, d.name, 'music') +
+        '<div class="body"><div class="nm title-medium"><span class="n">' + (i + 1) + '.</span><span></span></div><div class="btns">' +
+        '<button class="btn tonal sl" data-act="adjust"' + (urls[d.photo] ? '' : ' disabled') + '>' + aic('crop') + 'Ajustar foto</button>' +
+        '<button class="icon-btn sl" data-act="photo" aria-label="Trocar foto" title="Trocar foto">' + aic('swap', 'lg') + '</button>' +
+        '<button class="icon-btn sl" data-act="rename" aria-label="Renomear" title="Renomear">' + aic('edit', 'lg') + '</button>' +
+        '<button class="icon-btn danger sl" data-act="delete" aria-label="Excluir ' + esc(d.name) + '" title="Excluir">' + aic('trash', 'lg') + '</button></div></div>';
+      $('.nm span:last-child', it).textContent = d.name;
+      $('.thumb', it).title = 'Ver na tela cheia';
+      $('.thumb', it).onclick = () => { selDance = d.id; render(); mainPreview.setScreen('full'); };
+      $('[data-act=adjust]', it).onclick = () => openEditor({ kind: 'dance', id: d.id, stored: d.photo });
+      $('[data-act=photo]', it).onclick = async () => { const f = await pickFile('image/*'); if (f) openEditor({ kind: 'dance', id: d.id, file: f }); };
+      $('[data-act=rename]', it).onclick = () => renameDance(d.id);
+      $('[data-act=delete]', it).onclick = () => deleteDance(d.id);
+      grid.appendChild(it);
+    });
+  }
+  const fail = (e) => toast(e instanceof UserError ? e.message : 'Não consegui salvar: ' + errText(e), true);
+
+  function render() {
+    if (selAlbum && !state.albums.some(a => a.id === selAlbum)) selAlbum = null;
+    if (!selAlbum && state.albums.length) selAlbum = state.albums[0].id;
+    if (selDance && !state.dances.some(d => d.id === selDance && d.album === selAlbum)) selDance = null;
+    renderAlbums();
+    renderDetail();
+    mainPreview.refresh();
+  }
+
+  // ---------- ações ----------
+  async function renameAlbum(id) {
+    const a = state.albums.find(x => x.id === id);
+    const v = await askText({ title: 'Renomear álbum', label: 'Nome do álbum', value: a.name, check: (n) => albumNameError(state, n, id) });
+    if (v == null || v === a.name) return;
+    mutate(s => { must(albumNameError(s, v, id)); findAlbum(s, id).name = v; }, 'Álbum renomeado').catch(fail);
+  }
+  async function deleteAlbum(id) {
+    const a = state.albums.find(x => x.id === id);
+    const n = dancesOf(state, id).length;
+    const ok = await confirmBox({ title: 'Excluir "' + a.name + '"?', msg: 'O álbum e ' + plural(n, 'dança', 'danças') + ' vão para a lixeira do app, de onde ainda podem ser restaurados.', ok: 'Excluir álbum' });
+    if (!ok) return;
+    // mesmo formato da lixeira do app: { type:'album', album, dances }
+    mutate(s => {
+      const idx = s.albums.findIndex(x => x.id === id);
+      if (idx < 0) return;
+      const album = s.albums.splice(idx, 1)[0];
+      const dances = s.dances.filter(d => d.album === id);
+      s.dances = s.dances.filter(d => d.album !== id);
+      s.trash.unshift({ type: 'album', album, dances });
+    }, 'Álbum enviado para a lixeira').catch(fail);
+  }
+  async function renameDance(id) {
+    const d = state.dances.find(x => x.id === id);
+    const v = await askText({ title: 'Renomear dança', label: 'Nome da dança', value: d.name, check: (n) => danceNameError(state, n, id) });
+    if (v == null || v === d.name) return;
+    mutate(s => { must(danceNameError(s, v, id)); findDance(s, id).name = v; }, 'Dança renomeada').catch(fail);
+  }
+  async function deleteDance(id) {
+    const d = state.dances.find(x => x.id === id);
+    const ok = await confirmBox({ title: 'Excluir "' + d.name + '"?', msg: 'A dança vai para a lixeira do app, de onde ainda pode ser restaurada.', ok: 'Excluir dança' });
+    if (!ok) return;
+    mutate(s => {
+      const idx = s.dances.findIndex(x => x.id === id);
+      if (idx < 0) return;
+      s.trash.unshift({ type: 'dance', dance: s.dances.splice(idx, 1)[0] });
+    }, 'Dança enviada para a lixeira').catch(fail);
+  }
+
+  $('#btnNewAlbum').onclick = () => {
+    const f = $('#formAlbum'); f.reset(); $('#aErr').textContent = '';
+    $('#dlgAlbum').showModal();
+  };
+  $('#formAlbum').onsubmit = (e) => {
+    e.preventDefault();
+    const f = e.target, name = f.name.value.trim(), cover = f.cover.files[0];
+    const msg = albumNameError(state, name, null) || (cover && !isImage(cover) ? 'A capa precisa ser uma imagem.' : '');
+    if (msg) { $('#aErr').textContent = msg; return; }
+    $('#dlgAlbum').close();
+    if (cover) { openEditor({ kind: 'newAlbum', name, file: cover }); return; }
+    const id = uid();
+    mutate(s => { must(albumNameError(s, name, null)); s.albums.push({ id, name, cover: '' }); selAlbum = id; }, 'Álbum criado').catch(fail);
+  };
+
+  function newDance(albumId) {
+    const f = $('#formDance'); f.reset(); $('#dErr').textContent = '';
+    f.onsubmit = (e) => {
+      e.preventDefault();
+      const name = f.name.value.trim(), photo = f.photo.files[0], audio = f.audio.files[0];
+      const msg = danceNameError(state, name, null) ||
+        (!photo ? 'Escolha a foto da coreografia.' : !isImage(photo) ? 'A foto precisa ser uma imagem.' : '') ||
+        (!audio ? 'Escolha a música.' : !isAudio(audio) ? 'Esse arquivo não parece ser uma música.' : '');
+      if (msg) { $('#dErr').textContent = msg; return; }
+      $('#dlgDance').close();
+      openEditor({ kind: 'newDance', albumId, name, audio, file: photo });
+    };
+    $('#dlgDance').showModal();
+  }
+
+  // ---------- prévia: o próprio visual do app dentro de um aparelho ----------
+  let kit = null;
+  const kitReady = fetch('../www/index.html', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').catch(() => '').then(html => {
+    kit = {
+      css: (html.match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '',
+      sprite: (html.match(/<svg width="0"[\s\S]*?<\/svg>/) || [])[0] || '',
+    };
+  });
+  const ic = (n) => '<svg class="ic" aria-hidden="true"><use href="#i-' + n + '"/></svg>';
+  const DEVICES = { phone: [390, 844], tablet: [820, 1180] };
+  const SCREENS = { albums: 'Álbuns', album: 'Álbum aberto', full: 'Tocando' };
+
+  function imgPart(name, fallbackIcon) {
+    if (name === LIVE) return '<canvas class="live" data-fit="cover" style="position:absolute;inset:0;width:100%;height:100%"></canvas>';
+    if (name && urls[name]) return '<img alt="" src="' + esc(urls[name]) + '">';
+    return ic(fallbackIcon);
+  }
+  function cardHtml(photo, name, count, fallbackIcon, countIcon) {
+    return '<button class="card"' + (photo === LIVE ? ' data-live' : '') + ' style="--hue:' + hueOf(name) + '"><div class="img">' + imgPart(photo, fallbackIcon) +
+      '</div><div class="tag"><div class="name">' + esc(name) + '</div><div class="count">' + (countIcon ? ic(countIcon) : '') + esc(count) + '</div></div></button>';
+  }
+  function appbar(title, back, buttons) {
+    return '<header class="appbar">' + (back ? '<button class="btn secondary hbtn" id="btnBack">' + ic('back') + '</button>' : '') +
+      '<h1 id="pageTitle">' + esc(title) + '</h1><div class="appbar-end">' + buttons + '</div></header>';
+  }
+  const hbtn = (id, icon, label) => '<button class="btn secondary hbtn" id="' + id + '">' + ic(icon) + ' ' + label + '</button>';
+  function screenAlbums(s) {
+    const cards = s.albums.map(a => {
+      const n = dancesOf(s, a.id).length;
+      return '<div class="albumwrap">' + cardHtml(coverName(s, a), a.name, plural(n, 'dança', 'danças'), 'folder', 'music') +
+        '<button type="button" class="more-btn">' + ic('dots') + '</button></div>';
+    }).join('');
+    return '<div id="appView">' + appbar('Álbuns', false, hbtn('btnHelp', 'help', 'Ajuda') + hbtn('btnSettings', 'sliders', 'Ajustes')) +
+      '<main><div class="topbar"><div class="searchbox">' + ic('search') + '<input type="search" class="search" placeholder="Buscar dança ou álbum"></div></div>' +
+      '<section id="albumsView">' + (cards ? '<div class="grid" id="albumGrid">' + cards + '</div>' : '<div class="empty">Nenhum álbum ainda.</div>') + '</section></main>' +
+      '<nav class="bottom"><div class="actions"><button class="btn" id="btnNewAlbum">' + ic('folder') + ' Novo álbum</button></div></nav></div>';
+  }
+  function screenAlbum(s, aid, focusId) {
+    const a = s.albums.find(x => x.id === aid);
+    if (!a) return screenAlbums(s);
+    const list = dancesOf(s, aid);
+    const btns = hbtn('btnEditAlbum', 'edit', 'Editar álbum') + (list.length ? hbtn('btnEditMode', 'edit', 'Editar danças') : '') + hbtn('btnHelp', 'help', 'Ajuda') + hbtn('btnSettings', 'sliders', 'Ajustes');
+    const cards = list.map(d => '<div class="cardwrap"' + (d.id === focusId ? ' data-focus' : '') + '>' + cardHtml(d.photo, d.name, 'Toque para dançar', 'music', 'play') + '</div>').join('');
+    return '<div id="appView">' + appbar(a.name, true, btns) +
+      '<main><div class="topbar"><div class="searchbox">' + ic('search') + '<input type="search" class="search" placeholder="Buscar dança ou álbum"></div></div>' +
+      '<section id="danceView">' + (cards ? '<div class="grid" id="danceGrid">' + cards + '</div>' : '<div class="empty">Este álbum ainda não tem danças.</div>') + '</section></main>' +
+      '<nav class="bottom"><div class="actions"><button class="btn" id="btnNewDance">' + ic('music') + ' Nova dança</button></div></nav></div>';
+  }
+  function screenFull(s, aid, did) {
+    const list = dancesOf(s, aid);
+    const i = Math.max(0, list.findIndex(d => d.id === did));
+    const d = list[i];
+    if (!d) return '<div class="empty" style="margin:20px">Este álbum ainda não tem danças.</div>';
+    const photo = d.photo === LIVE
+      ? '<div id="imPhoto" style="position:relative"><canvas class="live" data-fit="contain" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>'
+      : '<div id="imPhoto"' + (urls[d.photo] ? ' style="background-image:url(&quot;' + esc(urls[d.photo]) + '&quot;)"' : '') + '></div>';
+    const bars = Array.from({ length: 10 }, (_, k) => '<i class="' + (k < 8 ? 'on' : '') + '" style="height:' + (30 + k * 7) + '%"></i>').join('');
+    return '<div id="immersive" class="on" style="animation:none"><div class="im-top"><div style="flex:1"><div class="im-title">' + esc(d.name) + '</div><div class="im-count">' + (i + 1) + ' de ' + list.length + '</div></div>' +
+      '<button class="btn" id="btnClose">' + ic('x') + ' Fechar</button></div>' + photo +
+      '<div class="im-bottom"><div class="im-controls"><button class="btn" id="btnPrev"' + (i === 0 ? ' disabled' : '') + '>' + ic('prev') + ' Anterior</button>' +
+      '<button class="btn" id="btnPlay">' + ic('play') + ' Tocar</button><button class="btn" id="btnNext"' + (i === list.length - 1 ? ' disabled' : '') + '>' + ic('next') + ' Próxima</button></div>' +
+      '<div class="pb-time"><span>0:00</span><input type="range" class="seek" value="0"><span>0:00</span></div>' +
+      '<div class="pb-vol"><button type="button" class="btn secondary">' + ic('vol-down') + '</button><div class="vol-meter">' + bars + '</div><button type="button" class="btn secondary">' + ic('vol-up') + '</button></div></div></div>';
+  }
+
+  // desenha a foto ajustada num canvas, igual ao object-fit:cover (cartão) ou contain (tela cheia)
+  function drawFit(cv, src) {
+    const r = cv.getBoundingClientRect();
+    const W = Math.max(1, Math.round(r.width * 2)), H = Math.max(1, Math.round(r.height * 2));
+    if (cv.width !== W) cv.width = W;
+    if (cv.height !== H) cv.height = H;
+    const ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+    if (!src || !src.width) return;
+    const k = (cv.dataset.fit === 'contain' ? Math.min : Math.max)(W / src.width, H / src.height);
+    const w = src.width * k, h = src.height * k;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(src, (W - w) / 2, (H - h) / 2, w, h);
+  }
+
+  class Preview {
+    constructor(host, getSpec, maxH) {
+      this.getSpec = getSpec; this.maxH = maxH;
+      this.device = localStorage.getItem('pv-device') || 'phone';
+      this.size = localStorage.getItem('pv-size') || '';
+      this.screen = 'albums';
+      host.innerHTML =
+        '<div class="pv-bar"><div class="seg pv-screens" role="group" aria-label="Tela">' +
+          Object.keys(SCREENS).map(k => '<button type="button" class="sl" data-screen="' + k + '">' + SCREENS[k] + '</button>').join('') + '</div>' +
+        '<div class="pv-row"><div class="seg" role="group" aria-label="Aparelho"><button type="button" class="sl" data-device="phone">Celular</button><button type="button" class="sl" data-device="tablet">Tablet</button></div>' +
+        '<select class="md-select" aria-label="Tamanho do texto no app"><option value="">Texto normal</option><option value="large">Texto grande</option><option value="xlarge">Texto maior</option><option value="huge">Texto enorme</option></select></div></div>' +
+        '<div class="device"><div class="screen"><iframe title="Prévia do app" tabindex="-1"></iframe></div></div>';
+      this.host = host;
+      this.dev = $('.device', host); this.scr = $('.screen', host); this.frame = $('iframe', host);
+      $$('[data-screen]', host).forEach(b => b.onclick = () => this.setScreen(b.dataset.screen));
+      $$('[data-device]', host).forEach(b => b.onclick = () => { this.device = b.dataset.device; localStorage.setItem('pv-device', this.device); this.refresh(); });
+      const sel = $('select', host); sel.value = this.size;
+      sel.onchange = () => { this.size = sel.value; localStorage.setItem('pv-size', this.size); this.refresh(); };
+      this.ready = kitReady.then(() => new Promise(res => {
+        this.frame.onload = res;
+        this.frame.srcdoc = '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><style>' + kit.css + '</style>' +
+          '<style>.card,.step.on,#immersive.on{animation:none!important} button,input{pointer-events:none} html{scrollbar-width:none} ::-webkit-scrollbar{display:none}</style></head><body>' + kit.sprite + '<div id="pvRoot"></div></body></html>';
+      }));
+      new ResizeObserver(() => this.fit()).observe(host);
+    }
+    setScreen(k) { this.screen = k; this.refresh(); }
+    fit() {
+      const [w, h] = DEVICES[this.device];
+      const pad = this.device === 'tablet' ? 32 : 24;
+      const avail = Math.max(120, this.host.clientWidth - pad);
+      const maxH = (typeof this.maxH === 'function' ? this.maxH() : this.maxH) - pad;
+      const k = Math.min(1, avail / w, Math.max(200, maxH) / h);
+      this.frame.style.width = w + 'px'; this.frame.style.height = h + 'px';
+      this.frame.style.transform = 'scale(' + k + ')';
+      this.scr.style.width = Math.round(w * k) + 'px'; this.scr.style.height = Math.round(h * k) + 'px';
+      this.dev.classList.toggle('tablet', this.device === 'tablet');
+    }
+    async refresh() {
+      this.fit();
+      $$('[data-screen]', this.host).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.screen === this.screen)));
+      $$('[data-device]', this.host).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.device === this.device)));
+      await this.ready;
+      const sp = this.getSpec();
+      if (!sp) return;
+      const doc = this.frame.contentDocument;
+      if (this.size) doc.documentElement.setAttribute('data-size', this.size); else doc.documentElement.removeAttribute('data-size');
+      const root = doc.getElementById('pvRoot');
+      root.innerHTML = this.screen === 'full' ? screenFull(sp.state, sp.albumId, sp.danceId)
+        : this.screen === 'album' ? screenAlbum(sp.state, sp.albumId, sp.danceId) : screenAlbums(sp.state);
+      // rola só dentro do aparelho até o cartão em foco (scrollIntoView rolaria a página também)
+      const se = doc.scrollingElement;
+      se.scrollTop = 0;
+      const focus = doc.querySelector('[data-live]') || doc.querySelector('[data-focus]');
+      if (focus) {
+        const r = focus.getBoundingClientRect();
+        se.scrollTop = Math.max(0, r.top + r.height / 2 - doc.defaultView.innerHeight / 2);
+      }
+      this.paint();
+    }
+    // redesenha só a foto ajustada (rápido, a cada movimento no editor)
+    paint() {
+      const doc = this.frame.contentDocument;
+      if (!doc || !this.liveSrc) return;
+      doc.querySelectorAll('canvas.live').forEach(cv => drawFit(cv, this.liveSrc));
+    }
+  }
+
+  const mainPreview = new Preview($('#pvMain'), () => state && { state, albumId: selAlbum, danceId: selDance }, () => window.innerHeight - 220);
+
+  // ---------- editor de foto ----------
+  // ajustes de cor e luz: todos neutros = foto original
+  const COLOR = [
+    { k: 'bright',   label: 'Brilho',       min: 50,   max: 160, def: 100, unit: '%' },
+    { k: 'contrast', label: 'Contraste',    min: 50,   max: 160, def: 100, unit: '%' },
+    { k: 'high',     label: 'Realces',      min: -100, max: 100, def: 0,   hint: 'partes claras' },
+    { k: 'shadow',   label: 'Sombras',      min: -100, max: 100, def: 0,   hint: 'partes escuras' },
+    { k: 'sat',      label: 'Saturação',    min: 0,    max: 180, def: 100, unit: '%' },
+    { k: 'vib',      label: 'Vibração',     min: -100, max: 100, def: 0,   hint: 'cores apagadas' },
+    { k: 'temp',     label: 'Temperatura',  min: -100, max: 100, def: 0,   track: 'linear-gradient(to right,#4B8BEA,#E8E8E8,#F0B43C)' },
+    { k: 'tint',     label: 'Tonalidade',   min: -100, max: 100, def: 0,   track: 'linear-gradient(to right,#3FB35A,#E8E8E8,#C94FC0)' },
+  ];
+  const colorDefaults = () => Object.fromEntries(COLOR.map(c => [c.k, c.def]));
+  const PRESETS = [
+    { id: 'auto',  label: 'Automático',     icon: 'auto_fix_high' },
+    { id: 'vivid', label: 'Mais vivo',      icon: 'colors',         v: { contrast: 110, sat: 115, vib: 35 } },
+    { id: 'warm',  label: 'Quente',         icon: 'wb_sunny',       v: { temp: 40, vib: 10 } },
+    { id: 'cool',  label: 'Frio',           icon: 'ac_unit',        v: { temp: -35 } },
+    { id: 'light', label: 'Clarear',        icon: 'light_mode',     v: { bright: 112, shadow: 45, high: -15 } },
+    { id: 'bw',    label: 'Preto e branco', icon: 'filter_b_and_w', v: { sat: 0, contrast: 115 } },
+  ];
+  const ed = Object.assign({ img: null, url: '', target: null, mode: 'card', rot: 0, angle: 0, zoom: 1, px: 0.5, py: 0.5, preset: '' }, colorDefaults());
+  const stage = $('#edStage');
+  const work = document.createElement('canvas');   // versão reduzida usada na prévia
+  // Cor e luz calculadas pixel a pixel (funciona igual em todos os navegadores, inclusive Safari).
+  // Brilho, contraste, realces, sombras, temperatura e tonalidade viram uma tabela por canal;
+  // saturação e vibração dependem das três cores do pixel.
+  const colorNeutral = () => COLOR.every(c => ed[c.k] === c.def);
+  function buildLut() {
+    const b = ed.bright / 100, c = ed.contrast / 100, hi = ed.high / 100, sh = ed.shadow / 100;
+    const t = ed.temp / 100, m = ed.tint / 100;
+    const add = [t * 28 + m * 10, -m * 24, -t * 28 + m * 10];       // r, g, b (0 a 255)
+    const luts = [new Uint8ClampedArray(256), new Uint8ClampedArray(256), new Uint8ClampedArray(256)];
+    for (let i = 0; i < 256; i++) {
+      let x = i / 255 * b;
+      x = clamp((x - 0.5) * c + 0.5, 0, 1);
+      x += sh * 0.35 * x * (1 - x) * (1 - x) * 6.75;                 // pico nos tons escuros (1/3)
+      x += hi * 0.35 * x * x * (1 - x) * 6.75;                       // pico nos tons claros (2/3)
+      for (let ch = 0; ch < 3; ch++) luts[ch][i] = x * 255 + add[ch];
+    }
+    return luts;
+  }
+  function applyColor(ctx, W, H) {
+    if (colorNeutral()) return;
+    const img = ctx.getImageData(0, 0, W, H), d = img.data;
+    const [lr, lg, lb] = buildLut();
+    const sat = ed.sat / 100, vib = ed.vib / 100, satOn = sat !== 1 || vib !== 0;
+    for (let i = 0; i < d.length; i += 4) {
+      let r = lr[d[i]], g = lg[d[i + 1]], bl = lb[d[i + 2]];
+      if (satOn) {
+        const y = 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+        const mx = Math.max(r, g, bl), mn = Math.min(r, g, bl);
+        const k = sat * (1 + vib * (1 - (mx - mn) / 255));            // vibração pesa mais nas cores apagadas
+        r = y + (r - y) * k; g = y + (g - y) * k; bl = y + (bl - y) * k;
+      }
+      d[i] = r; d[i + 1] = g; d[i + 2] = bl;                          // o array já limita a 0..255
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  // Automático: estica os tons para ir do preto ao branco, corrige dominante de cor e aviva um pouco
+  function autoColor() {
+    const cv = document.createElement('canvas'), k = Math.min(1, 256 / Math.max(ed.img.naturalWidth, ed.img.naturalHeight));
+    cv.width = Math.max(1, Math.round(ed.img.naturalWidth * k)); cv.height = Math.max(1, Math.round(ed.img.naturalHeight * k));
+    const x = cv.getContext('2d', { willReadFrequently: true });
+    x.drawImage(ed.img, 0, 0, cv.width, cv.height);
+    const d = x.getImageData(0, 0, cv.width, cv.height).data, hist = new Uint32Array(256);
+    let sr = 0, sb = 0, n = 0;
+    for (let i = 0; i < d.length; i += 4) { hist[Math.round(0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2])]++; sr += d[i]; sb += d[i + 2]; n++; }
+    const pct = (p) => { let acc = 0; for (let i = 0; i < 256; i++) { acc += hist[i]; if (acc >= n * p) return i / 255; } return 1; };
+    const lo = pct(0.01), hi = Math.max(lo + 0.05, pct(0.99));
+    const bc = 0.94 / (hi - lo);
+    const c = clamp(1 - 2 * (0.03 - lo * bc), 0.6, 1.5);
+    const cast = (sr - sb) / n / 255;                                  // dominante quente (+) ou fria (-)
+    return { bright: Math.round(clamp(bc / c, 0.6, 1.5) * 100), contrast: Math.round(c * 100), vib: 20, temp: Math.round(clamp(-cast * 120, -40, 40)) };
+  }
+
+  function rotated() {
+    const q = ((ed.rot % 360) + 360) % 360, side = q % 180 !== 0;
+    const iw = ed.img.naturalWidth, ih = ed.img.naturalHeight;
+    return { q, iw, ih, rw: side ? ih : iw, rh: side ? iw : ih };
+  }
+  // tamanho final da foto salva
+  function outSize() {
+    if (ed.mode === 'card') return [1600, 1000];            // mesmo formato do cartão do app (16:10)
+    const { rw, rh } = rotated(), k = Math.min(1, 1600 / Math.max(rw, rh));
+    return [Math.max(1, Math.round(rw * k)), Math.max(1, Math.round(rh * k))];
+  }
+  // Geometria do recorte. Com o ângulo fino (φ), o quadro de saída gira dentro da foto; a escala
+  // mínima garante que o quadro girado caiba inteiro nela (sem cantos vazios). Um retângulo girado
+  // cabe num retângulo alinhado se, e só se, a sua caixa envolvente cabe.
+  function geo(W, H) {
+    const g = rotated();
+    const phi = ed.angle * Math.PI / 180, c = Math.abs(Math.cos(phi)), sn = Math.abs(Math.sin(phi));
+    const sMin = Math.max((W * c + H * sn) / g.rw, (W * sn + H * c) / g.rh);
+    const s = sMin * (ed.mode === 'card' ? ed.zoom : 1);
+    const bw = (W * c + H * sn) / s / 2, bh = (W * sn + H * c) / s / 2;   // meia caixa envolvente, na foto
+    const px = ed.mode === 'card' ? ed.px : 0.5, py = ed.mode === 'card' ? ed.py : 0.5;
+    return Object.assign(g, { s, phi, cx: clamp(px * g.rw, bw, g.rw - bw), cy: clamp(py * g.rh, bh, g.rh - bh) });
+  }
+  function draw(ctx, W, H) {
+    const g = geo(W, H);
+    ctx.save();
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.translate(W / 2, H / 2); ctx.rotate(g.phi); ctx.scale(g.s, g.s); ctx.translate(-g.cx, -g.cy);
+    ctx.translate(g.rw / 2, g.rh / 2); ctx.rotate(g.q * Math.PI / 180);
+    ctx.drawImage(ed.img, -g.iw / 2, -g.ih / 2);
+    ctx.restore();
+    applyColor(ctx, W, H);
+  }
+  let stageCss = [0, 0];
+  function layoutStage() {
+    const [W, H] = outSize();
+    const wrap = $('#stageWrap');
+    const availW = Math.max(160, wrap.clientWidth - 20);
+    const availH = Math.max(160, Math.min(520, window.innerHeight * 0.42));
+    const w = Math.min(availW, availH * W / H), h = w * H / W;
+    stageCss = [w, h];
+    stage.style.width = w + 'px'; stage.style.height = h + 'px';
+    const dpr = window.devicePixelRatio || 1;
+    stage.width = Math.round(w * dpr); stage.height = Math.round(h * dpr);
+  }
+  // grade de alinhamento: aparece só enquanto o ângulo é ajustado (não vai para a foto salva)
+  let gridOn = false, gridTimer = null;
+  function showGrid() { gridOn = true; clearTimeout(gridTimer); gridTimer = setTimeout(() => { gridOn = false; schedule(); }, 900); }
+  function drawGrid(ctx, W, H) {
+    ctx.save();
+    const n = 6, lw = Math.max(1, (window.devicePixelRatio || 1));
+    ctx.lineWidth = lw;
+    for (let i = 1; i < n; i++) {
+      const x = Math.round(W * i / n) + .5, y = Math.round(H * i / n) + .5;
+      ctx.strokeStyle = i % 2 ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.85)';
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      ctx.strokeStyle = 'rgba(0,0,0,.25)';
+      ctx.beginPath(); ctx.moveTo(x + lw, 0); ctx.lineTo(x + lw, H); ctx.moveTo(0, y + lw); ctx.lineTo(W, y + lw); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  let frameReq = 0;
+  function schedule() {
+    if (frameReq) return;
+    frameReq = requestAnimationFrame(() => {
+      frameReq = 0;
+      if (!ed.img) return;
+      const sctx = stage.getContext('2d', { willReadFrequently: true });
+      draw(sctx, stage.width, stage.height);
+      if (gridOn) drawGrid(sctx, stage.width, stage.height);
+      const [W, H] = outSize(), k = Math.min(1, 900 / Math.max(W, H));
+      work.width = Math.round(W * k); work.height = Math.round(H * k);
+      draw(work.getContext('2d', { willReadFrequently: true }), work.width, work.height);
+      edPreview.paint();
+    });
+  }
+  function syncControls() {
+    $$('#dlgEditor [data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === ed.mode)));
+    $('#zoomTool').classList.toggle('hidden', ed.mode !== 'card');
+    $('#edCenter').classList.toggle('hidden', ed.mode !== 'card');
+    stage.classList.toggle('fixed', ed.mode !== 'card');
+    $('#edZoom').value = ed.zoom; $('#vZoom').textContent = Math.round(ed.zoom * 100) + '%';
+    COLOR.forEach(c => {
+      const v = ed[c.k], d = v - c.def;
+      $('#ed-' + c.k).value = v;
+      $('#v-' + c.k).textContent = c.unit ? v + c.unit : (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d);
+      $('#ed-' + c.k).closest('.tool').classList.toggle('changed', v !== c.def);
+    });
+    $('#edColorReset').disabled = colorNeutral();
+    $$('#edPresets [data-preset]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.preset === ed.preset)));
+    $('#edAngle').value = ed.angle;
+    $('#vAngle').textContent = (ed.angle > 0 ? '+' : ed.angle < 0 ? '−' : '') + Math.abs(ed.angle).toLocaleString('pt-BR') + '°';
+    $('#edAngle0').disabled = ed.angle === 0;
+    // parte preenchida da trilha do slider (Material)
+    $$('#dlgEditor .md-slider').forEach(r => r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%'));
+  }
+  function resetAdjust() { Object.assign(ed, { mode: 'card', rot: 0, angle: 0, zoom: 1, px: 0.5, py: 0.5, preset: '' }, colorDefaults()); }
+  // guarda a posição já limitada às bordas, para o arrasto não "acumular" fora da foto
+  function settle() { if (ed.mode !== 'card') return; const g = geo(stageCss[0], stageCss[1]); ed.px = g.cx / g.rw; ed.py = g.cy / g.rh; }
+
+  // estado virtual mostrado na prévia: a foto em ajuste aparece no lugar certo
+  function editorSpec() {
+    const t = ed.target;
+    const s = normalize(state);
+    let albumId = t.albumId || selAlbum, danceId = null;
+    if (t.kind === 'album') { const a = s.albums.find(x => x.id === t.id); if (a) a.cover = LIVE; albumId = t.id; }
+    if (t.kind === 'newAlbum') { s.albums.push({ id: '__new', name: t.name, cover: LIVE }); albumId = '__new'; }
+    if (t.kind === 'dance') { const d = s.dances.find(x => x.id === t.id); if (d) { d.photo = LIVE; albumId = d.album; danceId = d.id; } }
+    if (t.kind === 'newDance') { s.dances.push({ id: '__new', name: t.name, album: t.albumId, photo: LIVE }); danceId = '__new'; }
+    return { state: s, albumId, danceId };
+  }
+  const edPreview = new Preview($('#pvEditor'), () => ed.target && editorSpec(), () => window.innerHeight - 330);
+  edPreview.liveSrc = work;
+
+  async function loadImage(blob) {
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.src = url;
+    try { await img.decode(); } catch (e) { URL.revokeObjectURL(url); throw new UserError('Não consegui abrir esta imagem. Use JPG ou PNG (fotos HEIC do iPhone não abrem no navegador).'); }
+    return { img, url };
+  }
+  async function openEditor(target) {
+    let blob = target.file;
+    if (blob && !isImage(blob)) { toast('Esse arquivo não é uma imagem.', true); return; }
+    try {
+      if (!blob) {
+        setStatus('Abrindo a foto…', true);
+        const { data, error } = await sb.storage.from(BUCKET).download(target.stored);
+        setStatus('');
+        if (error) throw new UserError('Não encontrei essa foto no servidor. Abra o app no aparelho para ele enviar as fotos.');
+        blob = data;
+      }
+      const { img, url } = await loadImage(blob);
+      if (ed.url) URL.revokeObjectURL(ed.url);
+      ed.img = img; ed.url = url; ed.target = target;
+    } catch (e) { setStatus(''); fail(e); return; }
+    resetAdjust();
+    const titles = { album: 'Capa do álbum', newAlbum: 'Capa do novo álbum "' + (target.name || '') + '"', dance: 'Foto da dança', newDance: 'Foto da nova dança "' + (target.name || '') + '"' };
+    let title = titles[target.kind];
+    if (target.kind === 'dance') { const d = state.dances.find(x => x.id === target.id); if (d) title += ' "' + d.name + '"'; }
+    if (target.kind === 'album') { const a = state.albums.find(x => x.id === target.id); if (a) title += ' "' + a.name + '"'; }
+    $('#edTitle').textContent = title;
+    $('#edErr').textContent = '';
+    $('#edSave').disabled = false; $('#edSave').textContent = 'Salvar foto';
+    edPreview.screen = (target.kind === 'album' || target.kind === 'newAlbum') ? 'albums' : 'album';
+    $('#dlgEditor').showModal();
+    syncControls();
+    layoutStage();
+    await edPreview.refresh();
+    schedule();
+    stage.focus();
+  }
+  function closeEditor() {
+    $('#dlgEditor').close();
+  }
+  $('#dlgEditor').addEventListener('close', () => { ed.target = null; });
+  $('#edCancel').onclick = closeEditor;
+  $('#edClose').onclick = closeEditor;
+
+  $$('#dlgEditor [data-mode]').forEach(b => b.onclick = () => { ed.mode = b.dataset.mode; syncControls(); layoutStage(); edPreview.refresh(); schedule(); });
+  $('#edZoom').oninput = (e) => { ed.zoom = +e.target.value; settle(); syncControls(); schedule(); };
+  // controles de cor gerados a partir da lista COLOR
+  $('#colorTools').innerHTML = COLOR.map(c =>
+    '<div class="tool"><div class="tool-head"><span>' + c.label + (c.hint ? ' <span class="tool-hint">· ' + c.hint + '</span>' : '') + '</span><span class="val" id="v-' + c.k + '"></span></div>' +
+    '<input type="range" class="md-slider' + (c.track ? ' tinted' : '') + '" id="ed-' + c.k + '" min="' + c.min + '" max="' + c.max + '" step="1" value="' + c.def + '" aria-label="' + c.label + '"' +
+    (c.track ? ' style="--track:' + c.track + '"' : '') + ' title="Clique duas vezes para voltar ao normal"></div>').join('');
+  COLOR.forEach(c => {
+    const r = $('#ed-' + c.k);
+    r.oninput = () => { ed[c.k] = +r.value; ed.preset = ''; syncControls(); schedule(); };
+    r.ondblclick = () => { ed[c.k] = c.def; ed.preset = ''; syncControls(); schedule(); };
+  });
+  $('#edPresets').innerHTML = PRESETS.map(p => '<button type="button" class="chip-btn sl" data-preset="' + p.id + '" aria-pressed="false"><span class="msr" aria-hidden="true">' + p.icon + '</span>' + p.label + '</button>').join('');
+  $$('#edPresets [data-preset]').forEach(b => b.onclick = () => {
+    const p = PRESETS.find(x => x.id === b.dataset.preset);
+    Object.assign(ed, colorDefaults(), p.id === 'auto' ? autoColor() : p.v);
+    ed.preset = p.id;
+    syncControls(); schedule();
+  });
+  $('#edColorReset').onclick = () => { Object.assign(ed, colorDefaults(), { preset: '' }); syncControls(); schedule(); };
+  function setAngle(v) { ed.angle = clamp(Math.round(v * 2) / 2, -45, 45); settle(); syncControls(); showGrid(); schedule(); }
+  $('#edAngle').oninput = (e) => setAngle(+e.target.value);
+  $('#edAngle').ondblclick = () => setAngle(0);
+  $('#edAngle0').onclick = () => setAngle(0);
+  $('#edRotL').onclick = () => { ed.rot -= 90; ed.px = ed.py = 0.5; layoutStage(); schedule(); };
+  $('#edRotR').onclick = () => { ed.rot += 90; ed.px = ed.py = 0.5; layoutStage(); schedule(); };
+  $('#edCenter').onclick = () => { ed.px = ed.py = 0.5; schedule(); };
+  $('#edReset').onclick = () => { resetAdjust(); syncControls(); layoutStage(); edPreview.refresh(); schedule(); };
+  window.addEventListener('resize', () => { if (ed.target) { layoutStage(); schedule(); } });
+
+  // arrastar para posicionar
+  let drag = null;
+  stage.addEventListener('pointerdown', (e) => {
+    if (ed.mode !== 'card') return;
+    drag = { x: e.clientX, y: e.clientY };
+    stage.setPointerCapture(e.pointerId);
+    stage.classList.add('drag');
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    pan(e.clientX - drag.x, e.clientY - drag.y);
+    drag = { x: e.clientX, y: e.clientY };
+  });
+  const endDrag = () => { drag = null; stage.classList.remove('drag'); };
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
+  function pan(dx, dy) {
+    const g = geo(stageCss[0], stageCss[1]);
+    // o arrasto na tela vira deslocamento na foto, desfazendo o giro fino
+    const c = Math.cos(g.phi), sn = Math.sin(g.phi);
+    const ix = (dx * c + dy * sn) / g.s, iy = (-dx * sn + dy * c) / g.s;
+    ed.px = (g.cx - ix) / g.rw;
+    ed.py = (g.cy - iy) / g.rh;
+    settle(); schedule();
+  }
+  function zoomBy(f) { if (ed.mode !== 'card') return; ed.zoom = clamp(ed.zoom * f, 1, 5); settle(); syncControls(); schedule(); }
+  stage.addEventListener('wheel', (e) => { e.preventDefault(); zoomBy(Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+  stage.addEventListener('keydown', (e) => {
+    const step = 12, keys = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
+    if (keys[e.key] && ed.mode === 'card') { e.preventDefault(); pan(keys[e.key][0], keys[e.key][1]); }
+    else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomBy(1.1); }
+    else if (e.key === '-') { e.preventDefault(); zoomBy(1 / 1.1); }
+  });
+
+  $('#edSave').onclick = async () => {
+    const t = ed.target;
+    if (!t) return;
+    const btn = $('#edSave');
+    btn.disabled = true; btn.textContent = 'Salvando…'; $('#edErr').textContent = '';
+    try {
+      const [W, H] = outSize();
+      const out = document.createElement('canvas');
+      out.width = W; out.height = H;
+      draw(out.getContext('2d'), W, H);
+      const blob = await new Promise(res => out.toBlob(res, 'image/jpeg', 0.86));
+      if (!blob) throw new Error('não consegui gerar a imagem');
+      // confere o nome antes de enviar arquivos
+      if (t.kind === 'newAlbum') must(albumNameError(state, t.name, null));
+      if (t.kind === 'newDance') must(danceNameError(state, t.name, null));
+      const photo = await upload(blob, 'jpg', 'image/jpeg');
+      if (t.kind === 'album') await mutate(s => { findAlbum(s, t.id).cover = photo; }, 'Capa salva');
+      if (t.kind === 'dance') await mutate(s => { findDance(s, t.id).photo = photo; }, 'Foto salva');
+      if (t.kind === 'newAlbum') {
+        const id = uid();
+        await mutate(s => { must(albumNameError(s, t.name, null)); s.albums.push({ id, name: t.name, cover: photo }); selAlbum = id; }, 'Álbum criado');
+      }
+      if (t.kind === 'newDance') {
+        btn.textContent = 'Enviando a música…';
+        const audio = await upload(t.audio, extOf(t.audio), t.audio.type || 'application/octet-stream');
+        const id = uid();
+        await mutate(s => {
+          findAlbum(s, t.albumId);
+          must(danceNameError(s, t.name, null));
+          s.dances.push({ id, name: t.name, album: t.albumId, photo, audio });
+          selDance = id;
+        }, 'Dança criada');
+      }
+      closeEditor();
+    } catch (e) {
+      $('#edErr').textContent = e instanceof UserError ? e.message : 'Não consegui salvar: ' + errText(e);
+      btn.disabled = false; btn.textContent = 'Salvar foto';
+    }
+  };
+
+  // ---------- entrada ----------
+  function showLogin() {
+    $('#appView').classList.add('hidden');
+    $('#loginView').classList.remove('hidden');
+    const f = $('#formLogin');
+    if (!f.email.value) f.email.value = (C && C.email) || '';
+    (f.email.value ? f.password : f.email).focus();
+  }
+  function showApp() {
+    $('#loginView').classList.add('hidden');
+    $('#appView').classList.remove('hidden');
+    load();
+  }
+  $('#formLogin').onsubmit = async (e) => {
+    e.preventDefault();
+    const f = e.target, btn = $('button', f);
+    const email = f.email.value.trim(), password = f.password.value;
+    if (!email || !password) { $('#loginErr').textContent = 'Preencha o e-mail e a senha.'; return; }
+    btn.disabled = true; $('#loginErr').textContent = '';
+    try {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      f.password.value = '';
+      showApp();
+    } catch (err) {
+      $('#loginErr').textContent = err && err.status >= 400 && err.status < 500 ? 'E-mail ou senha incorretos.' : 'Sem conexão com o servidor. Tente de novo.';
+    }
+    btn.disabled = false;
+  };
+  $('#btnLogout').onclick = async () => { try { await sb.auth.signOut(); } catch (e) {} location.reload(); };
+  $('#btnReload').onclick = () => { Object.keys(urls).forEach(k => { if (!urls[k].startsWith('blob:')) delete urls[k]; }); load(); };
+  // ao voltar para a aba, pega o que os aparelhos mudaram (se não houver nada aberto)
+  window.addEventListener('focus', () => { if (state && !$('dialog[open]')) load(); });
+  // barra superior muda de cor ao rolar (comportamento da top app bar do Material)
+  window.addEventListener('scroll', () => $('#topBar').classList.toggle('scrolled', window.scrollY > 4), { passive: true });
+
+  (async function start() {
+    if (!window.supabase || !C) { document.body.textContent = 'Faltam os arquivos config.js ou supabase.js.'; return; }
+    sb = window.supabase.createClient(C.url, C.key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'danca-admin' } });
+    let session = null;
+    try { session = (await sb.auth.getSession()).data.session; } catch (e) {}
+    if (session) showApp(); else showLogin();
+  })();
+  window.__admin = { get state() { return state; } };   // usado pelos testes
+})();
+</script>
+</body>
+</html>

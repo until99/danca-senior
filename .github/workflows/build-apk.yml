@@ -10,6 +10,8 @@ on:
       - '.idea/**'
       - 'resources/**'
       - 'supabase/**'
+      - 'admin/**'
+      - '.github/workflows/deploy-admin.yml'
   workflow_dispatch:
 
 # um push novo no mesmo branch cancela o build anterior, que ficaria desatualizado

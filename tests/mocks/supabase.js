@@ -26,6 +26,7 @@
             session = { user: { email: cred.email } };
             return { data: { session }, error: null };
           },
+          async signOut() { session = null; return { error: null }; },
         },
         from(table) {
           return {
@@ -46,6 +47,7 @@
               async upload(name, blob, opts) {
                 return call('upload', { bucket, name, data: await toB64(blob), type: (opts && opts.contentType) || blob.type });
               },
+              createSignedUrls: (paths, expiresIn) => call('signedUrls', { bucket, paths }),
               async download(name) {
                 const r = await call('download', { bucket, name });
                 if (r.error) return { data: null, error: r.error };

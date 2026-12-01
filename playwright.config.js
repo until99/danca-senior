@@ -16,7 +16,9 @@ module.exports = defineConfig({
     reuseExistingServer: !process.env.CI,
   },
   projects: [
-    { name: 'celular', use: { browserName: 'chromium', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } },
-    { name: 'tablet', use: { browserName: 'chromium', viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true } },
+    { name: 'celular', testIgnore: /admin\.spec/, use: { browserName: 'chromium', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } },
+    { name: 'tablet', testIgnore: /admin\.spec/, use: { browserName: 'chromium', viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true } },
+    // site de gerenciamento, usado no computador
+    { name: 'site', testMatch: /admin\.spec/, use: { browserName: 'chromium', viewport: { width: 1440, height: 900 } } },
   ],
 });

@@ -53,6 +53,13 @@ class FakeSupabase {
       case 'upload':
         this.files[a.name] = { data: a.data, type: a.type };
         return { data: { path: a.name }, error: null };
+      case 'signedUrls':   // no Supabase de verdade é um link temporário; aqui, o próprio arquivo
+        return {
+          data: a.paths.map(p => this.files[p]
+            ? { path: p, signedUrl: 'data:' + this.files[p].type + ';base64,' + this.files[p].data, error: null }
+            : { path: p, signedUrl: null, error: 'Object not found' }),
+          error: null,
+        };
       case 'download':
         if (this.downloadDelay) await new Promise(r => setTimeout(r, this.downloadDelay));
         if (!this.files[a.name]) return { data: null, error: { message: 'Object not found' } };
