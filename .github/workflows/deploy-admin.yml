@@ -77,7 +77,6 @@ jobs:
             echo "::error::possível senha ou chave secreta dentro do site"; exit 1
           fi
           find _site -type f | sort
-      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
@@ -93,5 +92,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}admin/
     steps:
+      # precisa da permissão "pages" (só esta etapa tem); falha aqui se o Pages não estiver ligado
+      # em Settings → Pages → Source: GitHub Actions
+      - uses: actions/configure-pages@v5
       - id: deployment
         uses: actions/deploy-pages@v4

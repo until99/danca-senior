@@ -232,3 +232,163 @@ test('cor e luz: controles finos, ajustes prontos e redefinir', async ({ page })
   await page.click('#edSave');
   await expect(page.locator('#dlgEditor')).not.toHaveAttribute('open', '');
 });
+
+// PNG 400x300 de uma cor (para recortes com tamanho conferível) e leitura do tamanho de um JPEG
+function pngOf(w, h) {
+  const zlib = require('zlib');
+  const chunk = (type, data) => {
+    const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+    const td = Buffer.concat([Buffer.from(type), data]);
+    const crc = Buffer.alloc(4); crc.writeUInt32BE(zlib.crc32(td));
+    return Buffer.concat([len, td, crc]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 2;   // 8 bits, RGB
+  const row = Buffer.concat([Buffer.from([0]), Buffer.alloc(w * 3, Buffer.from([200, 120, 60]))]);
+  const raw = Buffer.concat(Array.from({ length: h }, () => row));
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+}
+function jpegSize(b64) {
+  const b = Buffer.from(b64, 'base64');
+  for (let i = 2; i < b.length;) {
+    const marker = b[i + 1], len = b.readUInt16BE(i + 2);
+    if (marker >= 0xC0 && marker <= 0xC2) return { h: b.readUInt16BE(i + 5), w: b.readUInt16BE(i + 7) };
+    i += 2 + len;
+  }
+  return null;
+}
+async function openBigPhotoEditor(page) {
+  const server = seeded();
+  server.files['p1.png'] = { data: pngOf(400, 300).toString('base64'), type: 'image/png' };
+  await openAdmin(page, server);
+  await loggedIn(page);
+  await page.locator('.dance-item').getByRole('button', { name: 'Ajustar foto' }).click();
+  await expect(page.locator('#dlgEditor')).toHaveAttribute('open', '');
+  return server;
+}
+const savedSize = (server) => jpegSize(server.files[server.state().dances[0].photo].data);
+
+test('botões − e + fazem ajustes finos; no limite ficam desligados', async ({ page }) => {
+  await openBigPhotoEditor(page);
+  const plusAngle = page.getByRole('button', { name: 'Aumentar ângulo (endireitar a foto)' });
+  for (let i = 0; i < 3; i++) await plusAngle.click();
+  await expect(page.locator('#vAngle')).toHaveText('+0,3°');
+  await page.getByRole('button', { name: 'Diminuir ângulo (endireitar a foto)' }).click();
+  await expect(page.locator('#vAngle')).toHaveText('+0,2°');
+
+  await page.getByRole('button', { name: 'Aumentar zoom' }).click();
+  await expect(page.locator('#vZoom')).toHaveText('101%');
+  await expect(page.getByRole('button', { name: 'Diminuir zoom' })).toBeEnabled();
+
+  await page.getByRole('button', { name: 'Diminuir temperatura' }).click();
+  await expect(page.locator('#v-temp')).toHaveText('−1');
+
+  await page.click('[data-preset=bw]');                                   // saturação 0% = mínimo
+  await expect(page.getByRole('button', { name: 'Diminuir saturação' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Aumentar saturação' })).toBeEnabled();
+});
+
+test('redefinir só uma cor mantém as outras mudanças', async ({ page }) => {
+  await openBigPhotoEditor(page);
+  const resetTemp = page.getByRole('button', { name: 'Redefinir temperatura' });
+  await expect(resetTemp).toBeHidden();                                   // nada mudou ainda
+  await page.locator('#ed-temp').fill('50');
+  await page.locator('#ed-tint').fill('30');
+  await page.locator('#ed-shadow').fill('-20');
+  await expect(resetTemp).toBeVisible();
+  await resetTemp.click();
+  await expect(page.locator('#v-temp')).toHaveText('0');
+  await expect(resetTemp).toBeHidden();
+  await expect(page.locator('#v-tint')).toHaveText('+30');
+  await expect(page.locator('#v-shadow')).toHaveText('−20');
+  await expect(page.getByRole('button', { name: 'Redefinir tonalidade' })).toBeVisible();
+  await expect(page.locator('#edColorReset')).toBeEnabled();
+});
+
+test('recorte livre: proporção fixa gera a foto nesse formato', async ({ page }) => {
+  const server = await openBigPhotoEditor(page);
+  await page.click('#dlgEditor [data-mode=free]');
+  await expect(page.locator('#cropTool')).toBeVisible();
+  await page.click('[data-ratio=sq]');
+  await expect(page.locator('[data-ratio=sq]')).toHaveAttribute('aria-pressed', 'true');
+  // a prévia mostra o pedaço escolhido no cartão
+  await expect(frame(page, '#pvEditor').locator('#danceGrid canvas.live')).toHaveCount(1);
+  await page.click('#edSave');
+  await expect(page.locator('#dlgEditor')).not.toHaveAttribute('open', '');
+  const { w, h } = savedSize(server);
+  expect(w).toBe(h);
+  expect(w).toBe(240);                                                    // 80% de 300 px, sem aumentar a foto
+});
+
+test('recorte livre: arrastar o canto escolhe o pedaço da foto', async ({ page }) => {
+  const server = await openBigPhotoEditor(page);
+  await page.click('#dlgEditor [data-mode=free]');
+  await page.click('#edCropAll');
+  await expect(page.locator('#vCrop')).toHaveText('400 × 300 px');
+  const box = await page.locator('#edStage').boundingBox();
+  // canto inferior direito até o meio da foto
+  await page.mouse.move(box.x + box.width - 1, box.y + box.height - 1);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.75, box.y + box.height * 0.75, { steps: 4 });
+  await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.locator('#vCrop')).toHaveText(/^(19\d|20\d) × (14\d|15\d) px$/);
+  // arrastar por dentro move o recorte sem mudar o tamanho
+  const before = await page.locator('#vCrop').textContent();
+  await page.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.25);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.6, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.locator('#vCrop')).toHaveText(before);
+  await page.click('#edSave');
+  await expect(page.locator('#dlgEditor')).not.toHaveAttribute('open', '');
+  const { w, h } = savedSize(server);
+  expect(Math.abs(w - 200)).toBeLessThanOrEqual(6);
+  expect(Math.abs(h - 150)).toBeLessThanOrEqual(6);
+});
+
+test('ângulo vertical: alarga o topo (ou a base) sem deixar borda vazia', async ({ page }) => {
+  // foto 400x300: um quarto da esquerda azul, o resto laranja
+  const zlib = require('zlib');
+  const chunk = (type, data) => {
+    const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+    const td = Buffer.concat([Buffer.from(type), data]);
+    const crc = Buffer.alloc(4); crc.writeUInt32BE(zlib.crc32(td));
+    return Buffer.concat([len, td, crc]);
+  };
+  const W = 400, H = 300, ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(W, 0); ihdr.writeUInt32BE(H, 4); ihdr[8] = 8; ihdr[9] = 2;
+  const row = Buffer.concat([Buffer.from([0]), Buffer.alloc(100 * 3, Buffer.from([30, 60, 220])), Buffer.alloc(300 * 3, Buffer.from([230, 140, 40]))]);
+  const png = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(Buffer.concat(Array.from({ length: H }, () => row)))), chunk('IEND', Buffer.alloc(0))]);
+  const server = seeded();
+  server.files['p1.png'] = { data: png.toString('base64'), type: 'image/png' };
+  await openAdmin(page, server);
+  await loggedIn(page);
+  await page.locator('.dance-item').getByRole('button', { name: 'Ajustar foto' }).click();
+  await page.click('#dlgEditor [data-mode=full]');                      // foto inteira: dá para ver o topo e a base
+  const blueAt = (fx, fy) => page.locator('#edStage').evaluate((cv, [fx, fy]) => {
+    const [r, , b] = cv.getContext('2d').getImageData(Math.round(cv.width * fx), Math.round(cv.height * fy), 1, 1).data;
+    return b > r;
+  }, [fx, fy]);
+  await expect.poll(() => blueAt(0.2, 0.04)).toBe(true);                // sem ajuste: azul em cima e embaixo
+  expect(await blueAt(0.2, 0.96)).toBe(true);
+
+  await page.locator('#edPersp').fill('100');
+  await expect(page.locator('#vPersp')).toHaveText('+100');
+  await expect.poll(() => blueAt(0.2, 0.04)).toBe(false);               // topo alargado: a faixa azul encolheu para a borda
+  expect(await blueAt(0.2, 0.96)).toBe(true);                            // a base não mudou
+  expect(await blueAt(0.01, 0.04)).toBe(true);                           // e o canto não ficou vazio
+
+  await page.getByRole('button', { name: 'Diminuir ângulo vertical (perspectiva)' }).click();
+  await expect(page.locator('#vPersp')).toHaveText('+99');
+  await page.locator('#edPersp').fill('-100');                           // base alargada: o contrário
+  await expect.poll(() => blueAt(0.2, 0.96)).toBe(false);
+  expect(await blueAt(0.2, 0.04)).toBe(true);
+
+  await page.click('#edPersp0');
+  await expect(page.locator('#vPersp')).toHaveText('0');
+  await page.locator('#edPersp').fill('40');
+  await page.click('#edSave');
+  await expect(page.locator('#dlgEditor')).not.toHaveAttribute('open', '');
+  expect(server.state().dances[0].photo).toMatch(/\.jpg$/);
+});
