@@ -392,3 +392,30 @@ test('ângulo vertical: alarga o topo (ou a base) sem deixar borda vazia', async
   await expect(page.locator('#dlgEditor')).not.toHaveAttribute('open', '');
   expect(server.state().dances[0].photo).toMatch(/\.jpg$/);
 });
+
+test.describe('no celular', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: 'dark' });
+
+  test('nada passa da tela, a lista de álbuns não gruda no topo e o editor mostra o Salvar', async ({ page }) => {
+    const server = seeded();
+    server.rows.main.data.albums.push({ id: 'a2', name: 'Forró de Salão', cover: '' }, { id: 'a3', name: 'Quadrilha Junina', cover: '' });
+    await openAdmin(page, server);
+    await loggedIn(page);
+    await expect(page.locator('.dance-item')).toHaveCount(1);
+    // sem rolagem para o lado
+    expect(await page.evaluate(() => document.scrollingElement.scrollWidth <= window.innerWidth)).toBe(true);
+    // título da barra numa linha, sem nada por cima
+    const title = await page.locator('#topBar h1').boundingBox();
+    expect(title.height).toBeLessThanOrEqual(30);
+    const reload = await page.locator('#btnReload').boundingBox();
+    expect(title.x + title.width).toBeLessThanOrEqual(reload.x);
+    // a lista de álbuns rola junto com a página (antes ficava presa e cobria as danças)
+    expect(await page.locator('nav.drawer').evaluate(el => getComputedStyle(el).position)).toBe('static');
+    // editor em tela cheia: Salvar visível sem rolar
+    await page.locator('.dance-item').getByRole('button', { name: 'Ajustar foto' }).click();
+    await expect(page.locator('#edSave')).toBeInViewport();
+    await expect(page.locator('#edStage')).toBeInViewport();
+    await page.click('#edSave');
+    await expect(page.locator('#dlgEditor')).not.toHaveAttribute('open', '');
+  });
+});
