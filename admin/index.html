@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
 <title>Dança Sênior · Gerenciar</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B4F8A'/%3E%3Cpath d='M13 22.5V10.5l9-2v11' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='10.5' cy='22.5' r='3' fill='%23fff'/%3E%3Ccircle cx='19.5' cy='19.5' r='3' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
@@ -250,7 +251,7 @@
   .ed > footer { grid-column:1 / -1; display:flex; gap:8px; align-items:center; justify-content:flex-end; padding-top:16px; }
   .ed > footer .err { margin-right:auto; }
   @media (max-width:1000px) { .ed { grid-template-columns:1fr; overflow:auto; } .ed-left, .ed-right { overflow:visible; } .ed-right { margin-top:16px; } }
-  .stage-wrap { position:sticky; top:0; z-index:2; box-shadow:0 6px 12px -8px rgba(0,0,0,.35); display:flex; justify-content:center; background:repeating-conic-gradient(var(--md-surface-container-high) 0 25%, var(--md-surface-container) 0 50%) 0 0/20px 20px; border-radius:var(--md-shape-lg); padding:12px; }
+  .stage-wrap { touch-action:none; position:sticky; top:0; z-index:2; box-shadow:0 6px 12px -8px rgba(0,0,0,.35); display:flex; justify-content:center; background:repeating-conic-gradient(var(--md-surface-container-high) 0 25%, var(--md-surface-container) 0 50%) 0 0/20px 20px; border-radius:var(--md-shape-lg); padding:12px; }
   #edStage { display:block; cursor:grab; touch-action:none; border-radius:var(--md-shape-xs); box-shadow:0 0 0 2px var(--md-primary), var(--md-elev-2); }
   #edStage.drag { cursor:grabbing; }
   #edStage.fixed { cursor:default; }
@@ -273,6 +274,13 @@
   .md-slider.tinted::-moz-range-track { height:6px; background:var(--track); }
   .md-slider.tinted::-moz-range-progress { background:transparent; }
   .md-slider.tinted::-moz-range-thumb { background:#fff; border:2px solid var(--md-primary); }
+  .reset-one { visibility:hidden; }   /* invisível (e fora do Tab) até o controle ser mudado; não mexe no layout */
+  .tool.changed .reset-one { visibility:visible; }
+  .slider-row { display:flex; align-items:center; gap:2px; margin:0 -6px; }
+  .slider-row .md-slider { flex:1; min-width:0; }
+  .step-btn .msr { font-size:20px; }
+  .crop-tool { grid-column:1 / -1; }
+  #edStage.cropping { cursor:crosshair; }
   .angle-end { display:inline-flex; align-items:center; gap:2px; margin:-8px -8px -8px 0; }
   .icon-btn.small { width:32px; height:32px; }
   .ticks { display:flex; justify-content:space-between; color:var(--md-on-surface-variant); margin-top:-4px; }
@@ -371,17 +379,29 @@
     <div class="ed-left">
       <div class="seg" role="group" aria-label="Formato">
         <button type="button" class="sl" data-mode="card" aria-pressed="true">Formato do cartão</button>
+        <button type="button" class="sl" data-mode="free" aria-pressed="false">Recorte livre</button>
         <button type="button" class="sl" data-mode="full" aria-pressed="false">Foto inteira</button>
       </div>
       <div class="stage-wrap" id="stageWrap"><canvas id="edStage" tabindex="0" aria-label="Foto: arraste para posicionar, use + e − para o zoom"></canvas></div>
       <section class="tool-group">
         <h3 class="title-small group-title"><span class="msr" aria-hidden="true">crop_rotate</span>Enquadramento</h3>
         <div class="tools">
+          <div class="tool crop-tool hidden" id="cropTool">
+            <div class="tool-head">Recorte <span class="val" id="vCrop"></span></div>
+            <p class="body-small hint">Arraste os cantos e as bordas do quadro, arraste por dentro para mover ou desenhe um quadro novo na foto.</p>
+            <div class="presets" id="cropRatios" role="group" aria-label="Proporção do recorte"></div>
+            <div class="btns"><button type="button" class="btn text sl" id="edCropAll"><span class="msr" aria-hidden="true">fit_screen</span>Selecionar a foto toda</button></div>
+          </div>
           <div class="tool" id="zoomTool"><div class="tool-head">Zoom <span class="val" id="vZoom">100%</span></div><input type="range" class="md-slider" id="edZoom" min="1" max="5" step="0.01" value="1" aria-label="Zoom"></div>
           <div class="tool" id="angleTool">
             <div class="tool-head">Ângulo <span class="angle-end"><span class="val" id="vAngle">0°</span><button type="button" class="icon-btn small sl" id="edAngle0" aria-label="Voltar o ângulo para 0°" title="Voltar para 0°"><span class="msr" aria-hidden="true">restart_alt</span></button></span></div>
-            <input type="range" class="md-slider" id="edAngle" min="-45" max="45" step="0.5" value="0" aria-label="Ângulo (endireitar a foto)">
+            <input type="range" class="md-slider" id="edAngle" min="-45" max="45" step="0.1" value="0" aria-label="Ângulo (endireitar a foto)">
             <div class="ticks body-small" aria-hidden="true"><span>−45°</span><span>0°</span><span>+45°</span></div>
+          </div>
+          <div class="tool" id="perspTool">
+            <div class="tool-head"><span>Ângulo vertical <span class="tool-hint">· paredes inclinadas</span></span><span class="angle-end"><span class="val" id="vPersp">0</span><button type="button" class="icon-btn small sl" id="edPersp0" aria-label="Voltar o ângulo vertical para 0" title="Voltar para 0"><span class="msr" aria-hidden="true">restart_alt</span></button></span></div>
+            <input type="range" class="md-slider" id="edPersp" min="-100" max="100" step="1" value="0" aria-label="Ângulo vertical (perspectiva)">
+            <div class="ticks body-small" aria-hidden="true"><span>Base mais larga</span><span>0</span><span>Topo mais largo</span></div>
           </div>
           <div class="tool"><div class="tool-head">Girar 90° e centralizar</div>
             <div class="btns">
@@ -919,7 +939,7 @@
     { id: 'light', label: 'Clarear',        icon: 'light_mode',     v: { bright: 112, shadow: 45, high: -15 } },
     { id: 'bw',    label: 'Preto e branco', icon: 'filter_b_and_w', v: { sat: 0, contrast: 115 } },
   ];
-  const ed = Object.assign({ img: null, url: '', target: null, mode: 'card', rot: 0, angle: 0, zoom: 1, px: 0.5, py: 0.5, preset: '' }, colorDefaults());
+  const ed = Object.assign({ img: null, url: '', target: null, mode: 'card', rot: 0, angle: 0, zoom: 1, px: 0.5, py: 0.5, preset: '', cropRatio: 'free', crop: { x: 0.1, y: 0.1, w: 0.8, h: 0.8 }, persp: 0 }, colorDefaults());
   const stage = $('#edStage');
   const work = document.createElement('canvas');   // versão reduzida usada na prévia
   // Cor e luz calculadas pixel a pixel (funciona igual em todos os navegadores, inclusive Safari).
@@ -979,39 +999,101 @@
     const iw = ed.img.naturalWidth, ih = ed.img.naturalHeight;
     return { q, iw, ih, rw: side ? ih : iw, rh: side ? iw : ih };
   }
-  // tamanho final da foto salva
-  function outSize() {
-    if (ed.mode === 'card') return [1600, 1000];            // mesmo formato do cartão do app (16:10)
+  // Ângulo vertical (perspectiva): corrige paredes e colunas que "caem" quando a foto é tirada de
+  // baixo ou de cima. Cada linha da foto é esticada na horizontal, mais numa ponta que na outra
+  // (topo ou base). Só alarga, então não sobra borda vazia; o que passa da borda é cortado.
+  // Vale para o "vertical" da foto já girada em 90°/180°/270°.
+  let warpCache = { key: '', canvas: null };
+  function sourceImage() {
+    if (!ed.persp) return ed.img;
+    const q = ((ed.rot % 360) + 360) % 360;
+    const key = ed.url + '|' + ed.persp + '|' + q;
+    if (warpCache.key === key) return warpCache.canvas;
+    const iw = ed.img.naturalWidth, ih = ed.img.naturalHeight, k = Math.min(1, 2400 / Math.max(iw, ih));
+    const W = Math.max(1, Math.round(iw * k)), H = Math.max(1, Math.round(ih * k));
+    const cv = warpCache.canvas && warpCache.canvas.width === W && warpCache.canvas.height === H ? warpCache.canvas : document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+    ctx.imageSmoothingQuality = 'high';
+    const cols = q % 180 !== 0;                          // girada de lado: o "vertical" é a largura da original
+    const startIsTop = q === 0 || q === 90;               // a ponta inicial do eixo vira o topo da foto final?
+    const widenStart = (ed.persp > 0) === startIsTop;     // + alarga o topo, − alarga a base
+    const a = Math.abs(ed.persp) / 100 * 0.5;            // até 50% mais largo na ponta
+    const L = cols ? W : H, band = 2;
+    for (let pos = 0; pos < L; pos += band) {
+      const t = (pos + band / 2) / L, f = 1 + a * (widenStart ? 1 - t : t);
+      if (!cols) { const w = W * f; ctx.drawImage(ed.img, 0, pos / k, iw, band / k, (W - w) / 2, pos, w, band + 0.6); }
+      else { const h = H * f; ctx.drawImage(ed.img, pos / k, 0, band / k, ih, pos, (H - h) / 2, band + 0.6, h); }
+    }
+    warpCache = { key, canvas: cv };
+    return cv;
+  }
+  // proporções do recorte livre (largura / altura); 0 = livre
+  const CROP_RATIOS = [
+    { id: 'free', label: 'Livre', r: 0 },
+    { id: 'card', label: 'Cartão 16:10', r: 16 / 10 },
+    { id: 'sq', label: 'Quadrado', r: 1 },
+    { id: '43', label: '4:3', r: 4 / 3 },
+    { id: '34', label: '3:4', r: 3 / 4 },
+  ];
+  const CROP_DEFAULT = () => ({ x: 0.1, y: 0.1, w: 0.8, h: 0.8 });
+  const MIN_CROP = 0.05;
+  // a proporção nas coordenadas do quadro (0 a 1 nos dois eixos), que não é quadrado
+  function cropRn() {
+    const r = (CROP_RATIOS.find(x => x.id === ed.cropRatio) || {}).r;
+    if (!r) return 0;
+    const { rw, rh } = rotated();
+    return r * rh / rw;
+  }
+  // foto inteira (girada), no máximo 1600 px no lado maior
+  function fullSize() {
     const { rw, rh } = rotated(), k = Math.min(1, 1600 / Math.max(rw, rh));
     return [Math.max(1, Math.round(rw * k)), Math.max(1, Math.round(rh * k))];
   }
-  // Geometria do recorte. Com o ângulo fino (φ), o quadro de saída gira dentro da foto; a escala
-  // mínima garante que o quadro girado caiba inteiro nela (sem cantos vazios). Um retângulo girado
+  // tamanho final da foto salva
+  function outSize() {
+    if (ed.mode === 'card') return [1600, 1000];            // mesmo formato do cartão do app (16:10)
+    if (ed.mode === 'free') {                                // só o pedaço escolhido, na resolução da foto
+      const { rw, rh } = rotated(), cw = ed.crop.w * rw, ch = ed.crop.h * rh, k = Math.min(1, 1600 / Math.max(cw, ch));
+      return [Math.max(1, Math.round(cw * k)), Math.max(1, Math.round(ch * k))];
+    }
+    return fullSize();
+  }
+  // no recorte livre o palco mostra a foto inteira, com o quadro de recorte por cima
+  const stageSize = () => ed.mode === 'free' ? fullSize() : outSize();
+  // Geometria. Com o ângulo fino (φ), o quadro de saída gira dentro da foto; a escala mínima
+  // garante que o quadro girado caiba inteiro nela (sem cantos vazios). Um retângulo girado
   // cabe num retângulo alinhado se, e só se, a sua caixa envolvente cabe.
   function geo(W, H) {
-    const g = rotated();
+    const g = rotated(), card = ed.mode === 'card';
     const phi = ed.angle * Math.PI / 180, c = Math.abs(Math.cos(phi)), sn = Math.abs(Math.sin(phi));
     const sMin = Math.max((W * c + H * sn) / g.rw, (W * sn + H * c) / g.rh);
-    const s = sMin * (ed.mode === 'card' ? ed.zoom : 1);
+    const s = sMin * (card ? ed.zoom : 1);
     const bw = (W * c + H * sn) / s / 2, bh = (W * sn + H * c) / s / 2;   // meia caixa envolvente, na foto
-    const px = ed.mode === 'card' ? ed.px : 0.5, py = ed.mode === 'card' ? ed.py : 0.5;
+    const px = card ? ed.px : 0.5, py = card ? ed.py : 0.5;
     return Object.assign(g, { s, phi, cx: clamp(px * g.rw, bw, g.rw - bw), cy: clamp(py * g.rh, bh, g.rh - bh) });
   }
-  function draw(ctx, W, H) {
-    const g = geo(W, H);
+  // base = true desenha a foto inteira mesmo no recorte livre (usado no palco)
+  function draw(ctx, W, H, base) {
+    const free = ed.mode === 'free' && !base;
+    let BW = W, BH = H, ox = 0, oy = 0;
+    if (free) { BW = W / ed.crop.w; BH = H / ed.crop.h; ox = ed.crop.x * BW; oy = ed.crop.y * BH; }
+    const g = geo(BW, BH);
     ctx.save();
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
     ctx.imageSmoothingQuality = 'high';
-    ctx.translate(W / 2, H / 2); ctx.rotate(g.phi); ctx.scale(g.s, g.s); ctx.translate(-g.cx, -g.cy);
+    ctx.translate(-ox, -oy);
+    ctx.translate(BW / 2, BH / 2); ctx.rotate(g.phi); ctx.scale(g.s, g.s); ctx.translate(-g.cx, -g.cy);
     ctx.translate(g.rw / 2, g.rh / 2); ctx.rotate(g.q * Math.PI / 180);
-    ctx.drawImage(ed.img, -g.iw / 2, -g.ih / 2);
+    ctx.drawImage(sourceImage(), -g.iw / 2, -g.ih / 2, g.iw, g.ih);
     ctx.restore();
     applyColor(ctx, W, H);
   }
   let stageCss = [0, 0];
   function layoutStage() {
-    const [W, H] = outSize();
+    const [W, H] = stageSize();
     const wrap = $('#stageWrap');
     const availW = Math.max(160, wrap.clientWidth - 20);
     const availH = Math.max(160, Math.min(520, window.innerHeight * 0.42));
@@ -1020,6 +1102,64 @@
     stage.style.width = w + 'px'; stage.style.height = h + 'px';
     const dpr = window.devicePixelRatio || 1;
     stage.width = Math.round(w * dpr); stage.height = Math.round(h * dpr);
+    // a foto fica presa no topo da coluna: ao focar ou rolar até um controle, ele aparece abaixo dela
+    $('.ed-left').style.scrollPaddingTop = (wrap.offsetHeight + 8) + 'px';
+  }
+
+  // ---------- recorte livre: quadro com alças ----------
+  function handlesOf() {
+    const c = ed.crop, xs = { w: c.x, e: c.x + c.w, m: c.x + c.w / 2 }, ys = { n: c.y, s: c.y + c.h, m: c.y + c.h / 2 };
+    const ids = ['nw', 'ne', 'sw', 'se'].concat(cropRn() ? [] : ['n', 's', 'e', 'w']);   // com proporção fixa, só os cantos
+    return ids.map(id => ({ id, x: xs[id.includes('w') ? 'w' : id.includes('e') ? 'e' : 'm'], y: ys[id.includes('n') ? 'n' : id.includes('s') ? 's' : 'm'] }));
+  }
+  function drawCropOverlay(ctx, W, H) {
+    const dpr = window.devicePixelRatio || 1, c = ed.crop;
+    const x = c.x * W, y = c.y * H, w = c.w * W, h = c.h * H;
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,.55)';                                   // escurece o que fica de fora
+    ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.rect(x, y, w, h); ctx.fill('evenodd');
+    ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = dpr;      // terços
+    ctx.beginPath();
+    for (let i = 1; i < 3; i++) { ctx.moveTo(x + w * i / 3, y); ctx.lineTo(x + w * i / 3, y + h); ctx.moveTo(x, y + h * i / 3); ctx.lineTo(x + w, y + h * i / 3); }
+    ctx.stroke();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * dpr; ctx.strokeRect(x, y, w, h);
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = dpr;
+    handlesOf().forEach(hd => { ctx.beginPath(); ctx.arc(hd.x * W, hd.y * H, 7 * dpr, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
+    ctx.restore();
+  }
+  function fitRatio() {            // encaixa o recorte atual na proporção escolhida, mantendo o centro
+    const rn = cropRn();
+    if (!rn) return;
+    const c = ed.crop, cx = c.x + c.w / 2, cy = c.y + c.h / 2;
+    let w = c.w, h = c.h;
+    if (w / h > rn) w = h * rn; else h = w / rn;
+    ed.crop = { x: clamp(cx - w / 2, 0, 1 - w), y: clamp(cy - h / 2, 0, 1 - h), w, h };
+  }
+  function cropAll() { ed.crop = { x: 0, y: 0, w: 1, h: 1 }; fitRatio(); }
+  function resizeCrop(kind, st, ux, uy) {
+    const c0 = st.c;
+    if (kind === 'move') {
+      ed.crop = Object.assign({}, c0, { x: clamp(c0.x + ux - st.u[0], 0, 1 - c0.w), y: clamp(c0.y + uy - st.u[1], 0, 1 - c0.h) });
+      return;
+    }
+    const rn = cropRn(), minW = MIN_CROP, minH = rn ? Math.max(MIN_CROP, minW / rn) : MIN_CROP;
+    if (kind.length === 2 || kind === 'new') {                          // canto: o canto oposto fica parado
+      const ax = kind === 'new' ? st.u[0] : (kind.includes('w') ? c0.x + c0.w : c0.x);
+      const ay = kind === 'new' ? st.u[1] : (kind.includes('n') ? c0.y + c0.h : c0.y);
+      const left = ux < ax, up = uy < ay;
+      const maxW = left ? ax : 1 - ax, maxH = up ? ay : 1 - ay;
+      let w = Math.max(Math.min(Math.abs(ux - ax), maxW), Math.min(minW, maxW));
+      let h = Math.max(Math.min(Math.abs(uy - ay), maxH), Math.min(minH, maxH));
+      if (rn) { if (w / h > rn) w = h * rn; else h = w / rn; }        // só encolhe: continua dentro da foto
+      ed.crop = { x: left ? ax - w : ax, y: up ? ay - h : ay, w, h };
+      return;
+    }
+    let { x, y, w, h } = c0;                                              // bordas (só sem proporção fixa)
+    if (kind === 'n') { const bot = y + h; y = Math.min(uy, bot - MIN_CROP); h = bot - y; }
+    if (kind === 's') h = clamp(uy - y, MIN_CROP, 1 - y);
+    if (kind === 'w') { const right = x + w; x = Math.min(ux, right - MIN_CROP); w = right - x; }
+    if (kind === 'e') w = clamp(ux - x, MIN_CROP, 1 - x);
+    ed.crop = { x, y, w, h };
   }
   // grade de alinhamento: aparece só enquanto o ângulo é ajustado (não vai para a foto salva)
   let gridOn = false, gridTimer = null;
@@ -1044,8 +1184,9 @@
       frameReq = 0;
       if (!ed.img) return;
       const sctx = stage.getContext('2d', { willReadFrequently: true });
-      draw(sctx, stage.width, stage.height);
-      if (gridOn) drawGrid(sctx, stage.width, stage.height);
+      draw(sctx, stage.width, stage.height, true);
+      if (ed.mode === 'free') drawCropOverlay(sctx, stage.width, stage.height);
+      else if (gridOn) drawGrid(sctx, stage.width, stage.height);
       const [W, H] = outSize(), k = Math.min(1, 900 / Math.max(W, H));
       work.width = Math.round(W * k); work.height = Math.round(H * k);
       draw(work.getContext('2d', { willReadFrequently: true }), work.width, work.height);
@@ -1056,7 +1197,11 @@
     $$('#dlgEditor [data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === ed.mode)));
     $('#zoomTool').classList.toggle('hidden', ed.mode !== 'card');
     $('#edCenter').classList.toggle('hidden', ed.mode !== 'card');
-    stage.classList.toggle('fixed', ed.mode !== 'card');
+    $('#cropTool').classList.toggle('hidden', ed.mode !== 'free');
+    stage.classList.toggle('fixed', ed.mode === 'full');
+    stage.classList.toggle('cropping', ed.mode === 'free');
+    $$('#cropRatios [data-ratio]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ratio === ed.cropRatio)));
+    if (ed.img && ed.mode === 'free') { const [W, H] = outSize(); $('#vCrop').textContent = W + ' × ' + H + ' px'; }
     $('#edZoom').value = ed.zoom; $('#vZoom').textContent = Math.round(ed.zoom * 100) + '%';
     COLOR.forEach(c => {
       const v = ed[c.k], d = v - c.def;
@@ -1067,12 +1212,21 @@
     $('#edColorReset').disabled = colorNeutral();
     $$('#edPresets [data-preset]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.preset === ed.preset)));
     $('#edAngle').value = ed.angle;
+    $('#edPersp').value = ed.persp;
+    $('#vPersp').textContent = (ed.persp > 0 ? '+' : ed.persp < 0 ? '−' : '') + Math.abs(ed.persp);
+    $('#edPersp0').disabled = ed.persp === 0;
+    // botões − e + desligados no limite de cada controle
+    $$('#dlgEditor .slider-row').forEach(row => {
+      const r = $('input', row);
+      $('[data-dir="-1"]', row).disabled = +r.value <= +r.min;
+      $('[data-dir="1"]', row).disabled = +r.value >= +r.max;
+    });
     $('#vAngle').textContent = (ed.angle > 0 ? '+' : ed.angle < 0 ? '−' : '') + Math.abs(ed.angle).toLocaleString('pt-BR') + '°';
     $('#edAngle0').disabled = ed.angle === 0;
     // parte preenchida da trilha do slider (Material)
     $$('#dlgEditor .md-slider').forEach(r => r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%'));
   }
-  function resetAdjust() { Object.assign(ed, { mode: 'card', rot: 0, angle: 0, zoom: 1, px: 0.5, py: 0.5, preset: '' }, colorDefaults()); }
+  function resetAdjust() { Object.assign(ed, { mode: 'card', rot: 0, angle: 0, persp: 0, zoom: 1, px: 0.5, py: 0.5, preset: '', cropRatio: 'free', crop: CROP_DEFAULT() }, colorDefaults()); }
   // guarda a posição já limitada às bordas, para o arrasto não "acumular" fora da foto
   function settle() { if (ed.mode !== 'card') return; const g = geo(stageCss[0], stageCss[1]); ed.px = g.cx / g.rw; ed.py = g.cy / g.rh; }
 
@@ -1139,13 +1293,17 @@
   $('#edZoom').oninput = (e) => { ed.zoom = +e.target.value; settle(); syncControls(); schedule(); };
   // controles de cor gerados a partir da lista COLOR
   $('#colorTools').innerHTML = COLOR.map(c =>
-    '<div class="tool"><div class="tool-head"><span>' + c.label + (c.hint ? ' <span class="tool-hint">· ' + c.hint + '</span>' : '') + '</span><span class="val" id="v-' + c.k + '"></span></div>' +
+    '<div class="tool"><div class="tool-head"><span>' + c.label + (c.hint ? ' <span class="tool-hint">· ' + c.hint + '</span>' : '') + '</span><span class="angle-end"><span class="val" id="v-' + c.k + '"></span>' +
+    // redefinir só este controle: aparece apenas quando ele foi mudado
+    '<button type="button" class="icon-btn small sl reset-one" data-reset="' + c.k + '" aria-label="Redefinir ' + c.label.toLowerCase() + '" title="Redefinir ' + c.label.toLowerCase() + '"><span class="msr" aria-hidden="true">restart_alt</span></button></span></div>' +
     '<input type="range" class="md-slider' + (c.track ? ' tinted' : '') + '" id="ed-' + c.k + '" min="' + c.min + '" max="' + c.max + '" step="1" value="' + c.def + '" aria-label="' + c.label + '"' +
     (c.track ? ' style="--track:' + c.track + '"' : '') + ' title="Clique duas vezes para voltar ao normal"></div>').join('');
   COLOR.forEach(c => {
     const r = $('#ed-' + c.k);
+    const resetOne = () => { ed[c.k] = c.def; ed.preset = ''; syncControls(); schedule(); };
     r.oninput = () => { ed[c.k] = +r.value; ed.preset = ''; syncControls(); schedule(); };
-    r.ondblclick = () => { ed[c.k] = c.def; ed.preset = ''; syncControls(); schedule(); };
+    r.ondblclick = resetOne;
+    $('[data-reset="' + c.k + '"]').onclick = resetOne;
   });
   $('#edPresets').innerHTML = PRESETS.map(p => '<button type="button" class="chip-btn sl" data-preset="' + p.id + '" aria-pressed="false"><span class="msr" aria-hidden="true">' + p.icon + '</span>' + p.label + '</button>').join('');
   $$('#edPresets [data-preset]').forEach(b => b.onclick = () => {
@@ -1155,32 +1313,111 @@
     syncControls(); schedule();
   });
   $('#edColorReset').onclick = () => { Object.assign(ed, colorDefaults(), { preset: '' }); syncControls(); schedule(); };
-  function setAngle(v) { ed.angle = clamp(Math.round(v * 2) / 2, -45, 45); settle(); syncControls(); showGrid(); schedule(); }
+  function setAngle(v) { ed.angle = clamp(Math.round(v * 10) / 10, -45, 45); settle(); syncControls(); showGrid(); schedule(); }
   $('#edAngle').oninput = (e) => setAngle(+e.target.value);
   $('#edAngle').ondblclick = () => setAngle(0);
   $('#edAngle0').onclick = () => setAngle(0);
-  $('#edRotL').onclick = () => { ed.rot -= 90; ed.px = ed.py = 0.5; layoutStage(); schedule(); };
-  $('#edRotR').onclick = () => { ed.rot += 90; ed.px = ed.py = 0.5; layoutStage(); schedule(); };
+  function setPersp(v) { ed.persp = clamp(Math.round(v), -100, 100); syncControls(); showGrid(); schedule(); }
+  $('#edPersp').oninput = (e) => setPersp(+e.target.value);
+  $('#edPersp').ondblclick = () => setPersp(0);
+  $('#edPersp0').onclick = () => setPersp(0);
+  $('#edRotL').onclick = () => { ed.rot -= 90; ed.px = ed.py = 0.5; ed.crop = CROP_DEFAULT(); fitRatio(); syncControls(); layoutStage(); schedule(); };
+  $('#edRotR').onclick = () => { ed.rot += 90; ed.px = ed.py = 0.5; ed.crop = CROP_DEFAULT(); fitRatio(); syncControls(); layoutStage(); schedule(); };
+
+  // proporções do recorte livre
+  $('#cropRatios').innerHTML = CROP_RATIOS.map(r => '<button type="button" class="chip-btn sl" data-ratio="' + r.id + '" aria-pressed="false">' + r.label + '</button>').join('');
+  $$('#cropRatios [data-ratio]').forEach(b => b.onclick = () => { ed.cropRatio = b.dataset.ratio; fitRatio(); syncControls(); schedule(); });
+  $('#edCropAll').onclick = () => { cropAll(); syncControls(); schedule(); };
+
+  // botões − e + ao lado de cada controle deslizante: um toque = o menor passo; segurar repete
+  function addSteppers(r, fine) {
+    const row = document.createElement('div');
+    row.className = 'slider-row';
+    r.replaceWith(row);
+    const dec = (String(fine).split('.')[1] || '').length;
+    const nudge = (dir) => {
+      const v = clamp(+(+r.value + dir * fine).toFixed(dec), +r.min, +r.max);
+      if (v === +r.value) return false;
+      r.value = v;
+      r.dispatchEvent(new Event('input', { bubbles: true }));
+      return true;
+    };
+    const mk = (dir) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'icon-btn small sl step-btn';
+      b.dataset.dir = dir;
+      b.setAttribute('aria-label', (dir < 0 ? 'Diminuir ' : 'Aumentar ') + r.getAttribute('aria-label').toLowerCase());
+      b.title = dir < 0 ? 'Diminuir (segure para repetir)' : 'Aumentar (segure para repetir)';
+      b.innerHTML = '<span class="msr" aria-hidden="true">' + (dir < 0 ? 'remove' : 'add') + '</span>';
+      let t1 = null, t2 = null;
+      const stop = () => { clearTimeout(t1); clearInterval(t2); };
+      b.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        stop();
+        nudge(dir);
+        t1 = setTimeout(() => { t2 = setInterval(() => { if (!nudge(dir)) stop(); }, 60); }, 400);
+      });
+      ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('click', (e) => { if (e.detail === 0) nudge(dir); });   // teclado (Enter / Espaço)
+      return b;
+    };
+    row.append(mk(-1), r, mk(1));
+  }
+  addSteppers($('#edZoom'), 0.01);
+  addSteppers($('#edAngle'), 0.1);
+  addSteppers($('#edPersp'), 1);
+  COLOR.forEach(c => addSteppers($('#ed-' + c.k), 1));
   $('#edCenter').onclick = () => { ed.px = ed.py = 0.5; schedule(); };
   $('#edReset').onclick = () => { resetAdjust(); syncControls(); layoutStage(); edPreview.refresh(); schedule(); };
   window.addEventListener('resize', () => { if (ed.target) { layoutStage(); schedule(); } });
 
   // arrastar para posicionar
-  let drag = null;
-  stage.addEventListener('pointerdown', (e) => {
+  let drag = null, cropDrag = null;
+  const CURSORS = { nw: 'nwse-resize', se: 'nwse-resize', ne: 'nesw-resize', sw: 'nesw-resize', n: 'ns-resize', s: 'ns-resize', e: 'ew-resize', w: 'ew-resize', move: 'move', new: 'crosshair' };
+  function pointerNorm(e) {
+    const r = stage.getBoundingClientRect();
+    return [clamp((e.clientX - r.left) / r.width, 0, 1), clamp((e.clientY - r.top) / r.height, 0, 1)];
+  }
+  function hitCrop(e) {
+    const r = stage.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    for (const h of handlesOf()) if (Math.abs(h.x * r.width - mx) <= 14 && Math.abs(h.y * r.height - my) <= 14) return h.id;
+    const c = ed.crop, [ux, uy] = pointerNorm(e);
+    return ux > c.x && ux < c.x + c.w && uy > c.y && uy < c.y + c.h ? 'move' : 'new';
+  }
+  // o palco e a moldura em volta recebem o mouse juntos: as alças na borda da foto ficam fáceis de pegar
+  const hitArea = $('#stageWrap');
+  hitArea.addEventListener('pointerdown', (e) => {
+    if (ed.mode === 'free') {
+      cropDrag = { kind: hitCrop(e), c: Object.assign({}, ed.crop), u: pointerNorm(e), at: [e.clientX, e.clientY], moved: false };
+      hitArea.setPointerCapture(e.pointerId);
+      return;
+    }
     if (ed.mode !== 'card') return;
     drag = { x: e.clientX, y: e.clientY };
-    stage.setPointerCapture(e.pointerId);
+    hitArea.setPointerCapture(e.pointerId);
     stage.classList.add('drag');
   });
-  stage.addEventListener('pointermove', (e) => {
+  hitArea.addEventListener('pointermove', (e) => {
+    if (cropDrag) {
+      // clique solto fora do quadro não apaga o recorte: só conta depois de arrastar um pouco
+      if (!cropDrag.moved && Math.hypot(e.clientX - cropDrag.at[0], e.clientY - cropDrag.at[1]) < 4) return;
+      cropDrag.moved = true;
+      const [ux, uy] = pointerNorm(e);
+      resizeCrop(cropDrag.kind, cropDrag, ux, uy);
+      syncControls(); schedule();
+      return;
+    }
+    if (ed.mode === 'free') { hitArea.style.cursor = CURSORS[hitCrop(e)]; return; }
+    hitArea.style.cursor = '';
     if (!drag) return;
     pan(e.clientX - drag.x, e.clientY - drag.y);
     drag = { x: e.clientX, y: e.clientY };
   });
-  const endDrag = () => { drag = null; stage.classList.remove('drag'); };
-  stage.addEventListener('pointerup', endDrag);
-  stage.addEventListener('pointercancel', endDrag);
+  const endDrag = () => { drag = null; cropDrag = null; stage.classList.remove('drag'); };
+  hitArea.addEventListener('pointerup', endDrag);
+  hitArea.addEventListener('pointercancel', endDrag);
   function pan(dx, dy) {
     const g = geo(stageCss[0], stageCss[1]);
     // o arrasto na tela vira deslocamento na foto, desfazendo o giro fino
@@ -1194,7 +1431,19 @@
   stage.addEventListener('wheel', (e) => { e.preventDefault(); zoomBy(Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
   stage.addEventListener('keydown', (e) => {
     const step = 12, keys = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
-    if (keys[e.key] && ed.mode === 'card') { e.preventDefault(); pan(keys[e.key][0], keys[e.key][1]); }
+    if (keys[e.key] && ed.mode === 'free') {
+      // setas movem o recorte; com Shift, mudam o tamanho
+      e.preventDefault();
+      const d = 0.01, [kx, ky] = keys[e.key].map(v => -Math.sign(v) * d), c = ed.crop;
+      if (e.shiftKey) {
+        const rn = cropRn();
+        let w = clamp(c.w + kx, MIN_CROP, 1 - c.x), h = clamp(c.h + ky, MIN_CROP, 1 - c.y);
+        if (rn) { if (kx) h = w / rn; else w = h * rn; if (c.x + w > 1 || c.y + h > 1) return; }
+        ed.crop = Object.assign({}, c, { w, h });
+      } else ed.crop = Object.assign({}, c, { x: clamp(c.x + kx, 0, 1 - c.w), y: clamp(c.y + ky, 0, 1 - c.h) });
+      syncControls(); schedule();
+    }
+    else if (keys[e.key] && ed.mode === 'card') { e.preventDefault(); pan(keys[e.key][0], keys[e.key][1]); }
     else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomBy(1.1); }
     else if (e.key === '-') { e.preventDefault(); zoomBy(1 / 1.1); }
   });
